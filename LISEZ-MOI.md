@@ -75,6 +75,24 @@ Le PDF contient une image de chaque page (environ 290 ppp) : le texte n'y est pa
 sélectionnable. Pour imprimer, ou pour l'ordonnancier sécurisé pré-imprimé, utilisez
 **Imprimer** dans la même fenêtre : c'est l'ancienne voie, par la fenêtre d'impression.
 
+## Mes prescriptions (mémorisées sur l'appareil)
+
+- **Mémoriser** : touchez ☆ à côté d'une ligne de médicament ou de biologie, ou
+  « ☆ Mémoriser » sur un examen d'imagerie ou sous la prescription de kinésithérapie.
+  Donnez-lui un nom. Le commentaire est conservé avec la prescription : commentaire de
+  la ligne pour un médicament, indication pour l'imagerie et la kinésithérapie (avec le
+  délai, le nombre de séances et le rythme).
+- **Réutiliser** : section *Mes prescriptions*, bouton **Ajouter** ; la recherche filtre
+  par nom, texte ou commentaire.
+- **Partager avec un autre appareil** : **Exporter** produit un fichier
+  `aaaammjj_prescriptions_LeSacAOrdo.json` (partage ou Téléchargements). Sur l'autre
+  appareil : **Importer**, puis choisir ce fichier. Les prescriptions déjà présentes ne
+  sont pas dupliquées.
+
+Les prescriptions sont enregistrées dans le stockage du navigateur de l'appareil : elles
+disparaissent si l'on efface les données du site ou désinstalle l'application. Exportez
+régulièrement pour en garder une copie. Ne mémorisez aucune donnée de patient.
+
 ## Ordonnance sécurisée
 
 La case *Ordonnance sécurisée* de la section « Prescription médicamenteuse » adapte la
@@ -184,7 +202,7 @@ Deux voies, dans cet ordre de fiabilité :
 ## Publier une mise à jour
 
 1. Modifiez `index.html`.
-2. Dans `sw.js`, incrémentez la ligne `const VERSION = 'lesacaordo-v9';` → `'lesacaordo-v10'`.
+2. Dans `sw.js`, incrémentez la ligne `const VERSION = 'lesacaordo-v10';` → `'lesacaordo-v11'`.
    Sans ce changement, les appareils continueront de servir l'ancienne copie enregistrée.
 3. Remplacez les deux fichiers sur GitHub.
 
