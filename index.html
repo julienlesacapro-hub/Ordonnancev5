@@ -90,6 +90,23 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
 .presc input[type=checkbox]{flex:0 0 auto;width:20px;height:20px;margin-top:11px;accent-color:var(--accent)}
 .presc textarea{flex:1;min-height:44px;font-size:15px;padding:9px}
 .presc .mic{flex:0 0 auto}
+.fav{width:44px;height:44px;padding:0;border-radius:8px;font-size:20px;line-height:1;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;background:#fff;color:#b07a10}
+.ligneMedic{margin:8px 0}
+.ligneMedic .presc{margin:0}
+.comLigne{margin:5px 0 0 28px}
+.comLigne textarea{min-height:36px;font-size:14px;padding:7px 9px;font-style:italic}
+/* ---- mes prescriptions mémorisées ---- */
+#favListe{margin-top:8px}
+.favGroupe{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:12px 0 4px}
+.favItem{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin:6px 0;background:#fbfcfe}
+.favItem .favTxt{flex:1;min-width:0;font-size:13.5px;line-height:1.4}
+.favItem .favNom{font-weight:700;color:var(--text)}
+.favItem .favDet{color:var(--muted);white-space:pre-wrap;word-break:break-word}
+.favItem .favCom{color:var(--muted);font-style:italic;white-space:pre-wrap;word-break:break-word}
+.favItem button{font-size:13px;padding:8px 10px;flex:0 0 auto}
+.favItem .favSup{background:none;border:none;color:var(--warn);font-size:18px;padding:6px 4px}
+#favEtat:empty{display:none}
 
 /* boutons */
 button{font-family:inherit;font-size:15px;font-weight:600;padding:11px 14px;border-radius:8px;
@@ -347,6 +364,19 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
     <label class="check"><input type="checkbox" id="nonModif"><span>Ajouter la mention « prescription non modifiable sans l'avis du prescripteur initial »</span></label>
   </fieldset>
 
+  <fieldset id="fsFav" class="ordo">
+    <legend>Mes prescriptions</legend>
+    <p class="hint">Touchez &#9734; à côté d'une prescription pour la garder sur cet appareil, avec son commentaire. Ne mémorisez aucune donnée de patient.</p>
+    <input type="text" id="favRecherche" autocomplete="off" placeholder="Rechercher dans mes prescriptions…" style="margin-top:10px">
+    <div id="favListe"></div>
+    <p class="hint" id="favEtat"></p>
+    <div class="btns">
+      <button type="button" class="ghost" id="favExporter">Exporter</button>
+      <button type="button" class="ghost" id="favImporter">Importer</button>
+    </div>
+    <input type="file" id="favFichier" accept=".json,application/json,text/plain" style="display:none">
+  </fieldset>
+
   <fieldset id="fsMedic" class="ordo">
     <legend>Prescription médicamenteuse</legend>
 
@@ -463,6 +493,7 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
       <textarea id="kineIndication" rows="2"></textarea>
       <button type="button" class="mic" data-cible="kineIndication">🎙</button>
     </div>
+    <div class="btns"><button type="button" class="ghost" id="favKine">&#9734; Mémoriser cette prescription de kinésithérapie</button></div>
   </fieldset>
 
   <!-- ======================= MODE COURRIERS ======================= -->
@@ -1100,11 +1131,22 @@ const LISTES = {
 };
 
 function ligneHtml(cle, item){
-  return '<div class="presc" data-uid="'+item.uid+'">'
+  const ligne = '<div class="presc" data-uid="'+item.uid+'">'
     + '<input type="checkbox" '+(item.coche?'checked':'')+' data-liste="'+cle+'" data-role="coche">'
     + '<textarea id="tx'+item.uid+'" rows="1" placeholder="'+esc(LISTES[cle].ph)+'" data-liste="'+cle+'" data-role="txt">'+esc(item.txt)+'</textarea>'
     + '<button type="button" class="mic" data-cible="tx'+item.uid+'">\uD83C\uDF99</button>'
+    + '<button type="button" class="fav" data-fav-liste="'+cle+'" data-fav-uid="'+item.uid+'" title="Mémoriser dans mes prescriptions" aria-label="Mémoriser dans mes prescriptions">&#9734;</button>'
     + '</div>';
+  if(cle !== 'medic') return ligne;
+  /* médicament : commentaire facultatif, imprimé en italique sous la ligne */
+  return '<div class="ligneMedic" data-uid="'+item.uid+'">' + ligne
+    + '<div class="comLigne"><textarea id="co'+item.uid+'" rows="1" placeholder="Commentaire (facultatif) : au cours des repas, si fièvre…" data-liste="medic" data-role="com">'+esc(item.com||'')+'</textarea></div>'
+    + '</div>';
+}
+/* Zone de saisie de la dernière ligne d'une liste (pour y placer le curseur). */
+function derniereZone(cle){
+  const der = $(LISTES[cle].cont).lastElementChild;
+  return der ? der.querySelector('textarea') : null;
 }
 /* Une carte par examen d'imagerie : examen, indication propre et délai.
    Chaque carte donnera une ordonnance séparée. */
@@ -1128,6 +1170,7 @@ function carteImagerie(item){
     + '</div>'
     + '<div class="bas">'
     +   '<div><label>Délai</label><select data-liste="img" data-role="delai">'+delais+'</select></div>'
+    +   '<div style="flex:0 0 auto"><button type="button" class="sup" data-fav-liste="img" data-fav-uid="'+u+'" style="color:#b07a10">&#9734; Mémoriser</button></div>'
     +   '<div style="flex:0 0 auto"><button type="button" class="sup" data-suppr="'+u+'">Supprimer</button></div>'
     + '</div></div>';
 }
@@ -1139,12 +1182,14 @@ function rendreListe(cle){
     : L.items.map(i=>ligneHtml(cle,i)).join('');
   $(L.cont).querySelectorAll('textarea').forEach(autoGrow);
 }
-function ajouterLigne(cle, texte, coche){
+function ajouterLigne(cle, texte, coche, extra){
   const item = {uid:++UID, coche:coche!==false, txt:texte||''};
   if(cle === 'img'){ item.indication = ''; item.delai = $('imgDelai') ? $('imgDelai').value : ''; }
+  if(cle === 'medic') item.com = '';
+  if(extra) Object.assign(item, extra);
   LISTES[cle].items.push(item);
   rendreListe(cle);
-  const el = $(LISTES[cle].cont).querySelector('.presc:last-child textarea');
+  const el = derniereZone(cle);
   if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
   planifier();
 }
@@ -1274,6 +1319,8 @@ function readForm(){
           bio:$('d_bio').checked, kine:$('d_kine').checked},
 
     medic:cochees('medic'),
+    medicLignes:LISTES.medic.items.filter(i=>i.coche && i.txt.trim())
+      .map(i=>({txt:i.txt.trim(), com:(i.com||'').trim()})),
     medicMention:($('medicMention').value||'').trim(),
     img:LISTES.img.items.filter(i=>i.coche && i.txt.trim()).map(i=>({
       txt:i.txt.trim(),
@@ -1466,9 +1513,11 @@ function paginer(tete, blocs, pied, d){
    LES DOCUMENTS
    ===================================================================== */
 function docMedic(d){
-  const lignes = (d.medic.length?d.medic:['……'])
-    .map(l=>'<p class="pg-tiret">- '+txt(l)+'</p>');
-  const blocs = lignes.slice();
+  const blocs = [];
+  (d.medicLignes.length ? d.medicLignes : [{txt:'……', com:''}]).forEach(function(l){
+    blocs.push('<p class="pg-tiret">- '+txt(l.txt)+'</p>');
+    if(l.com) blocs.push('<p class="pg-tiret pg-i" style="margin-left:12.7mm">'+txt(l.com)+'</p>');
+  });
 
   if(d.secu){
     if(d.secuDuree) blocs.push('<p class="pg-mention">'+txt('Durée de traitement : '+d.secuDuree+'. Prescription non renouvelable.')+'</p>');
@@ -1878,6 +1927,209 @@ if('serviceWorker' in navigator && location.protocol !== 'file:'){
 }
 
 /* =====================================================================
+   MES PRESCRIPTIONS — mémorisées sur l'appareil, exportables
+   Stockage local (localStorage) : rien ne quitte l'appareil, sauf par
+   l'export que l'utilisateur déclenche. Aucune donnée de patient.
+   ===================================================================== */
+const FAV_CLE = 'lesacaordo-prescriptions';
+const FAV_TYPES = {medic:'Médicaments', bio:'Biologie', img:'Imagerie', kine:'Kinésithérapie'};
+const FAV_MAX = 2000;           /* longueur maximale d'un champ importé */
+let FAV = [];
+
+function favCharger(){
+  try{
+    const o = JSON.parse(localStorage.getItem(FAV_CLE) || '{}');
+    FAV = Array.isArray(o.items) ? o.items.map(favNettoyer).filter(Boolean) : [];
+  }catch(e){ FAV = []; }
+}
+function favSauver(){
+  try{
+    localStorage.setItem(FAV_CLE, JSON.stringify({version:1, items:FAV}));
+    return true;
+  }catch(e){
+    alert('Impossible d\u2019enregistrer sur cet appareil (stockage plein ou bloqué). Exportez vos prescriptions pour les conserver.');
+    return false;
+  }
+}
+/* Demande au navigateur de ne pas effacer ces données en cas de manque de place. */
+function favProteger(){
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+}
+function chaine(v, max){ return (typeof v === 'string') ? v.slice(0, max || FAV_MAX) : ''; }
+/* Ne garde que des champs connus, de type texte et de longueur bornée. */
+function favNettoyer(o){
+  if(!o || typeof o !== 'object' || !FAV_TYPES[o.type]) return null;
+  const f = {
+    id: chaine(o.id, 40) || ('f' + Date.now().toString(36) + Math.random().toString(36).slice(2,7)),
+    type: o.type,
+    nom: chaine(o.nom, 120),
+    txt: chaine(o.txt),
+    com: chaine(o.com)
+  };
+  if(o.type === 'img') f.delai = chaine(o.delai, 200);
+  if(o.type === 'kine'){ f.seances = chaine(o.seances, 200); f.rythme = chaine(o.rythme, 200); }
+  if(!f.txt.trim()) return null;
+  return f;
+}
+function favCle(f){ return [f.type, f.txt.trim(), (f.com||'').trim(), f.delai||'', f.seances||'', f.rythme||''].join('\u0001'); }
+
+function favMemoriser(brut){
+  const f = favNettoyer(brut);
+  if(!f){ alert('La ligne est vide : rien à mémoriser.'); return; }
+  if(FAV.some(x=>favCle(x) === favCle(f))){ favMessage('Cette prescription est déjà dans « Mes prescriptions ».'); return; }
+  const defaut = f.txt.replace(/\s+/g,' ').trim().slice(0, 60);
+  const nom = prompt('Nom de cette prescription (pour la retrouver) :', defaut);
+  if(nom === null) return;
+  f.nom = chaine(nom.trim(), 120) || defaut;
+  FAV.push(f);
+  if(favSauver()){
+    favProteger();
+    rendreFavoris();
+    favMessage('« ' + f.nom + ' » est mémorisée sur cet appareil.');
+  }
+}
+
+function favMessage(m){ $('favEtat').textContent = m; }
+
+function rendreFavoris(){
+  const q = ($('favRecherche').value || '').trim().toLowerCase();
+  const visibles = FAV.filter(f=>!q || (f.nom+' '+f.txt+' '+(f.com||'')).toLowerCase().includes(q));
+  if(!FAV.length){
+    $('favListe').innerHTML = '<p class="hint">Aucune prescription mémorisée pour l\u2019instant.</p>';
+    return;
+  }
+  if(!visibles.length){
+    $('favListe').innerHTML = '<p class="hint">Aucun résultat.</p>';
+    return;
+  }
+  let h = '';
+  Object.keys(FAV_TYPES).forEach(function(type){
+    const g = visibles.filter(f=>f.type === type)
+      .sort((a,b)=>a.nom.localeCompare(b.nom, 'fr', {sensitivity:'base'}));
+    if(!g.length) return;
+    h += '<p class="favGroupe">' + esc(FAV_TYPES[type]) + '</p>';
+    g.forEach(function(f){
+      const det = [f.txt];
+      if(f.type === 'img' && f.delai) det.push('Délai : ' + f.delai);
+      if(f.type === 'kine' && (f.seances || f.rythme)) det.push([f.seances && (f.seances + ' séances'), f.rythme].filter(Boolean).join(', '));
+      h += '<div class="favItem">'
+        + '<div class="favTxt"><div class="favNom">' + esc(f.nom) + '</div>'
+        + ((f.nom !== f.txt || det.length > 1) ? '<div class="favDet">' + esc(det.join('\n')) + '</div>' : '')
+        + (f.com ? '<div class="favCom">' + esc(f.com) + '</div>' : '')
+        + '</div>'
+        + '<button type="button" class="primary" data-fav-inserer="' + esc(f.id) + '">Ajouter</button>'
+        + '<button type="button" class="favSup" data-fav-suppr="' + esc(f.id) + '" aria-label="Supprimer">&#10005;</button>'
+        + '</div>';
+    });
+  });
+  $('favListe').innerHTML = h;
+}
+
+/* Insère une prescription mémorisée dans l'ordonnance en cours. */
+function favInserer(id){
+  const f = FAV.find(x=>x.id === id);
+  if(!f) return;
+  const cocher = function(idCase){ if(!$(idCase).checked){ $(idCase).checked = true; } };
+  if(f.type === 'medic'){
+    cocher('d_medic');
+    LISTES.medic.items = LISTES.medic.items.filter(i=>i.txt.trim() || (i.com||'').trim());
+    ajouterLigne('medic', f.txt, true, {com:f.com || ''});
+  } else if(f.type === 'bio'){
+    cocher('d_bio');
+    LISTES.bio.items = LISTES.bio.items.filter(i=>i.txt.trim());
+    ajouterLigne('bio', f.txt, true);
+    if(f.com){
+      const ind = $('bioIndication');
+      if(!ind.value.includes(f.com)) ind.value = ind.value.trim() ? ind.value.trim() + '\n' + f.com : f.com;
+      autoGrow(ind);
+    }
+  } else if(f.type === 'img'){
+    cocher('d_imagerie');
+    ajouterLigne('img', f.txt, true, {indication:f.com || '', delai:f.delai || ''});
+  } else if(f.type === 'kine'){
+    cocher('d_kine');
+    const actuel = $('kineTexte').value.trim();
+    if(actuel && actuel !== f.txt.trim() && !confirm('Remplacer la prescription de kinésithérapie en cours ?')) return;
+    $('kineTexte').value = f.txt;
+    $('kineIndication').value = f.com || '';
+    $('kineSeances').value = f.seances || '';
+    $('kineRythme').value = f.rythme || '';
+    ['kineTexte','kineIndication'].forEach(k=>autoGrow($(k)));
+  }
+  planifier();
+  favMessage('« ' + f.nom + ' » ajoutée à l\u2019ordonnance.');
+}
+
+function favSupprimer(id){
+  const f = FAV.find(x=>x.id === id);
+  if(!f || !confirm('Supprimer « ' + f.nom + ' » de vos prescriptions ?')) return;
+  FAV = FAV.filter(x=>x.id !== id);
+  favSauver();
+  rendreFavoris();
+  favMessage('« ' + f.nom + ' » supprimée.');
+}
+
+/* Export : un fichier JSON lisible, à transférer sur l'autre appareil. */
+async function favExporter(){
+  if(!FAV.length){ favMessage('Rien à exporter : aucune prescription mémorisée.'); return; }
+  const d = new Date();
+  const jour = d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+  const nom = jour + '_prescriptions_LeSacAOrdo.json';
+  const contenu = JSON.stringify({
+    application:'LeSacAOrdo', format:'prescriptions', version:1,
+    exporte:d.toISOString(), nombre:FAV.length,
+    items:FAV.map(f=>Object.assign({}, f))
+  }, null, 2);
+  const blob = new Blob([contenu], {type:'application/json'});
+  const fichier = new File([blob], nom, {type:'application/json'});
+  let partage = false;
+  try{
+    if(navigator.canShare && navigator.canShare({files:[fichier]})){
+      await navigator.share({files:[fichier], title:nom});
+      partage = true;
+    }
+  }catch(e){ if(e && e.name === 'AbortError') { favMessage('Export annulé.'); return; } }
+  if(!partage) telecharger(blob, nom);
+  favMessage(FAV.length + ' prescription(s) exportée(s) : ' + nom
+    + (partage ? '' : ' (dossier Téléchargements)') + '. Sur l\u2019autre appareil : Mes prescriptions → Importer.');
+}
+
+/* Import : fusion avec l'existant, sans doublon. */
+function favImporter(fichier){
+  if(!fichier) return;
+  if(fichier.size > 5 * 1024 * 1024){ favMessage('Fichier trop volumineux pour un export LeSacAOrdo.'); return; }
+  const lecteur = new FileReader();
+  lecteur.onload = function(){
+    let o;
+    try{ o = JSON.parse(lecteur.result); }
+    catch(e){ favMessage('Ce fichier n\u2019est pas un export de LeSacAOrdo (JSON illisible).'); return; }
+    const liste = Array.isArray(o) ? o : (o && Array.isArray(o.items) ? o.items : null);
+    if(!liste || (o && o.format && o.format !== 'prescriptions')){
+      favMessage('Ce fichier n\u2019est pas un export de prescriptions LeSacAOrdo.');
+      return;
+    }
+    const cles = new Set(FAV.map(favCle));
+    const ids = new Set(FAV.map(f=>f.id));
+    let ajout = 0, doublon = 0, rejet = 0;
+    liste.forEach(function(brut){
+      const f = favNettoyer(brut);
+      if(!f){ rejet++; return; }
+      if(cles.has(favCle(f))){ doublon++; return; }
+      if(ids.has(f.id)) f.id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+      if(!f.nom.trim()) f.nom = f.txt.replace(/\s+/g,' ').trim().slice(0, 60);
+      FAV.push(f); cles.add(favCle(f)); ids.add(f.id); ajout++;
+    });
+    if(ajout){ favSauver(); favProteger(); }
+    rendreFavoris();
+    favMessage('Import : ' + ajout + ' ajoutée(s)'
+      + (doublon ? ', ' + doublon + ' déjà présente(s)' : '')
+      + (rejet ? ', ' + rejet + ' ignorée(s) car incomplète(s)' : '') + '.');
+  };
+  lecteur.onerror = function(){ favMessage('Lecture du fichier impossible.'); };
+  lecteur.readAsText(fichier);
+}
+
+/* =====================================================================
    PERSISTANCE LÉGÈRE (préférences seulement)
    ===================================================================== */
 function sauverPrefs(){
@@ -1943,6 +2195,17 @@ document.addEventListener('click', function(ev){
     if(el) demarrerDictee(b, el);
     return;
   }
+  if(b.dataset.favListe !== undefined){
+    const cle = b.dataset.favListe, uid = +b.dataset.favUid;
+    const it = LISTES[cle].items.find(i=>i.uid === uid);
+    if(!it) return;
+    if(cle === 'medic') favMemoriser({type:'medic', txt:it.txt, com:it.com});
+    else if(cle === 'bio') favMemoriser({type:'bio', txt:it.txt, com:''});
+    else favMemoriser({type:'img', txt:it.txt, com:it.indication, delai:it.delai});
+    return;
+  }
+  if(b.dataset.favInserer !== undefined){ favInserer(b.dataset.favInserer); return; }
+  if(b.dataset.favSuppr !== undefined){ favSupprimer(b.dataset.favSuppr); return; }
   if(b.dataset.suppr !== undefined){
     const uid = +b.dataset.suppr;
     LISTES.img.items = LISTES.img.items.filter(i=>i.uid !== uid);
@@ -1952,7 +2215,7 @@ document.addEventListener('click', function(ev){
   }
   if(b.dataset.modele !== undefined){
     ajouterLigne('medic', MEDIC_MODELES[+b.dataset.modele][1], true);
-    const el = $('medicList').querySelector('.presc:last-child textarea');
+    const el = derniereZone('medic');
     if(el) viserXX(el);
     return;
   }
@@ -1990,10 +2253,16 @@ document.addEventListener('click', function(ev){
 
   switch(b.id){
     case 'addMedic': ajouterLigne('medic','',true); break;
+    case 'favKine':
+      favMemoriser({type:'kine', txt:$('kineTexte').value, com:$('kineIndication').value,
+                    seances:$('kineSeances').value, rythme:$('kineRythme').value});
+      break;
+    case 'favExporter': favExporter(); break;
+    case 'favImporter': $('favFichier').value = ''; $('favFichier').click(); break;
     case 'cbAjouter': {
       ajouterLigne('medic', composerLigne(), true);
       viderComposeur();
-      const el = $('medicList').querySelector('.presc:last-child textarea');
+      const el = derniereZone('medic');
       if(el) viserXX(el);
       break;
     }
@@ -2090,6 +2359,7 @@ function appliquerFormat(champ, fn){
 document.addEventListener('input', function(ev){
   const t = ev.target;
   restaurerTitre();
+  if(t.id === 'favRecherche'){ rendreFavoris(); return; }
   if(t.id === 'nom') appliquerFormat(t, formatNom);
   if(t.id === 'prenom') appliquerFormat(t, formatPrenom);
   if(CHAMPS_DATE[t.id]){
@@ -2098,12 +2368,16 @@ document.addEventListener('input', function(ev){
     const pick = $(CHAMPS_DATE[t.id]);
     if(pick) pick.value = iso;
   }
-  if(t.dataset && t.dataset.liste && (t.dataset.role==='txt' || t.dataset.role==='indication')){
+  if(t.dataset && t.dataset.liste && (t.dataset.role==='txt' || t.dataset.role==='indication' || t.dataset.role==='com')){
     const L = LISTES[t.dataset.liste];
-    const hote = t.closest('.carte') || t.closest('.presc');
+    const hote = t.closest('.carte') || t.closest('[data-uid]');
     const uid = +hote.dataset.uid;
     const it = L.items.find(i=>i.uid===uid);
-    if(it){ if(t.dataset.role==='txt') it.txt = t.value; else it.indication = t.value; }
+    if(it){
+      if(t.dataset.role==='txt') it.txt = t.value;
+      else if(t.dataset.role==='com') it.com = t.value;
+      else it.indication = t.value;
+    }
     autoGrow(t);
   } else if(t.tagName==='TEXTAREA'){
     autoGrow(t);
@@ -2113,6 +2387,7 @@ document.addEventListener('input', function(ev){
 
 document.addEventListener('change', function(ev){
   const t = ev.target;
+  if(t.id === 'favFichier'){ favImporter(t.files && t.files[0]); return; }
   if(t.id === 'ddnPick' || t.id === 'dateDocPick'){
     const cible = $(t.id.replace('Pick',''));
     if(cible && t.value){ cible.value = frDepuisIso(t.value); planifier(); }
@@ -2159,6 +2434,8 @@ window.addEventListener('resize', ajusterZoom);
 buildForm();
 basculer('ordo');
 lirePrefs();
+favCharger();
+rendreFavoris();
 try{
   const dem = new URLSearchParams(location.search).get('mode');
   if(dem === 'ordo' || dem === 'lettre') basculer(dem);
