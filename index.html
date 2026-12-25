@@ -96,17 +96,19 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
 .ligneMedic .presc{margin:0}
 .comLigne{margin:5px 0 0 28px}
 .comLigne textarea{min-height:36px;font-size:14px;padding:7px 9px;font-style:italic}
-/* ---- mes prescriptions mémorisées ---- */
-#favListe{margin-top:8px}
-.favGroupe{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:12px 0 4px}
-.favItem{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin:6px 0;background:#fbfcfe}
-.favItem .favTxt{flex:1;min-width:0;font-size:13.5px;line-height:1.4}
-.favItem .favNom{font-weight:700;color:var(--text)}
-.favItem .favDet{color:var(--muted);white-space:pre-wrap;word-break:break-word}
-.favItem .favCom{color:var(--muted);font-style:italic;white-space:pre-wrap;word-break:break-word}
-.favItem button{font-size:13px;padding:8px 10px;flex:0 0 auto}
-.favItem .favSup{background:none;border:none;color:var(--warn);font-size:18px;padding:6px 4px}
+/* ---- mes prescriptions mémorisées (menus déroulants) ---- */
+.favBloc{margin:10px 0 4px}
+.favBloc.vide{display:none}
+select.favSel{border-color:#e0c27a;background-color:#fffaf0;font-weight:600;color:#7a5306}
+#favDetail{margin:8px 0 0;font-size:13.5px;line-height:1.45;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:#fbfcfe}
+#favDetail:empty{display:none}
+#favDetail .favDet{white-space:pre-wrap;word-break:break-word}
+#favDetail .favCom{color:var(--muted);font-style:italic;white-space:pre-wrap;word-break:break-word}
 #favEtat:empty{display:none}
+#toast{position:fixed;left:50%;bottom:calc(var(--barre) + var(--safe) + 18px);transform:translateX(-50%);z-index:70;
+  background:#1b2531;color:#fff;font-size:13.5px;line-height:1.4;padding:10px 14px;border-radius:9px;max-width:calc(100% - 32px);
+  box-shadow:0 4px 16px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
 
 /* boutons */
 button{font-family:inherit;font-size:15px;font-weight:600;padding:11px 14px;border-radius:8px;
@@ -364,19 +366,6 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
     <label class="check"><input type="checkbox" id="nonModif"><span>Ajouter la mention « prescription non modifiable sans l'avis du prescripteur initial »</span></label>
   </fieldset>
 
-  <fieldset id="fsFav" class="ordo">
-    <legend>Mes prescriptions</legend>
-    <p class="hint">Touchez &#9734; à côté d'une prescription pour la garder sur cet appareil, avec son commentaire. Ne mémorisez aucune donnée de patient.</p>
-    <input type="text" id="favRecherche" autocomplete="off" placeholder="Rechercher dans mes prescriptions…" style="margin-top:10px">
-    <div id="favListe"></div>
-    <p class="hint" id="favEtat"></p>
-    <div class="btns">
-      <button type="button" class="ghost" id="favExporter">Exporter</button>
-      <button type="button" class="ghost" id="favImporter">Importer</button>
-    </div>
-    <input type="file" id="favFichier" accept=".json,application/json,text/plain" style="display:none">
-  </fieldset>
-
   <fieldset id="fsMedic" class="ordo">
     <legend>Prescription médicamenteuse</legend>
 
@@ -402,6 +391,7 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
       <input type="text" id="secuTaillePoids" autocomplete="off" placeholder="ex. 178 cm — 74 kg">
     </div>
 
+    <div class="favBloc vide" data-fav-bloc="medic"><select class="favSel" data-fav-type="medic" aria-label="Mes prescriptions — médicaments"></select></div>
     <div id="medicList"></div>
     <div class="btns">
       <button type="button" class="ghost" id="addMedic">+ Ligne vide</button>
@@ -442,6 +432,7 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
     <p class="hint">Chaque examen donne lieu à une ordonnance distincte, avec son indication propre.</p>
     <label>Ajouter un examen</label>
     <div class="chips" id="imgModalites"></div>
+    <div class="favBloc vide" data-fav-bloc="img"><select class="favSel" data-fav-type="img" aria-label="Mes prescriptions — imagerie"></select></div>
     <div id="imgList"></div>
     <div class="btns"><button type="button" class="ghost" id="addImg">+ Examen libre</button></div>
     <label>Délai appliqué aux nouveaux examens</label>
@@ -460,6 +451,7 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
 
   <fieldset id="fsBio" class="ordo">
     <legend>Biologie</legend>
+    <div class="favBloc vide" data-fav-bloc="bio"><select class="favSel" data-fav-type="bio" aria-label="Mes prescriptions — biologie"></select></div>
     <div id="bioList"></div>
     <div class="btns"><button type="button" class="ghost" id="addBio">+ Ligne libre</button></div>
     <label>Indication / renseignements cliniques</label>
@@ -472,6 +464,7 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
 
   <fieldset id="fsKine" class="ordo">
     <legend>Kinésithérapie</legend>
+    <div class="favBloc vide" data-fav-bloc="kine"><select class="favSel" data-fav-type="kine" aria-label="Mes prescriptions — kinésithérapie"></select></div>
     <label>Situation clinique</label>
     <select id="kineSituation"></select>
     <label>Prescription (modifiable)</label>
@@ -494,6 +487,24 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
       <button type="button" class="mic" data-cible="kineIndication">🎙</button>
     </div>
     <div class="btns"><button type="button" class="ghost" id="favKine">&#9734; Mémoriser cette prescription de kinésithérapie</button></div>
+  </fieldset>
+
+  <fieldset id="fsFav" class="ordo">
+    <legend>Mes prescriptions</legend>
+    <p class="hint">Touchez &#9734; à côté d'une prescription pour la garder sur cet appareil, avec son commentaire. Elle apparaît ensuite dans le menu « Mes prescriptions » de sa section. Ne mémorisez aucune donnée de patient.</p>
+    <label>Gérer les prescriptions mémorisées</label>
+    <select id="favChoix"></select>
+    <div id="favDetail"></div>
+    <div class="btns" id="favActions" style="display:none">
+      <button type="button" class="ghost" id="favAjouterChoix">Ajouter à l'ordonnance</button>
+      <button type="button" class="ghost" id="favSupprimerChoix" style="color:var(--warn)">Supprimer</button>
+    </div>
+    <p class="hint" id="favEtat"></p>
+    <div class="btns">
+      <button type="button" class="ghost" id="favExporter">Exporter</button>
+      <button type="button" class="ghost" id="favImporter">Importer</button>
+    </div>
+    <input type="file" id="favFichier" accept=".json,application/json,text/plain" style="display:none">
   </fieldset>
 
   <!-- ======================= MODE COURRIERS ======================= -->
@@ -590,6 +601,7 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
 </div><!-- /wrap -->
 
 <div id="measure"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <div id="barre">
   <button type="button" id="btnVue">Aperçu<span class="compteur" id="cptPages"></span></button>
@@ -1989,40 +2001,57 @@ function favMemoriser(brut){
   }
 }
 
-function favMessage(m){ $('favEtat').textContent = m; }
+let toastMinuteur = null;
+function favMessage(m){
+  $('favEtat').textContent = m;
+  const t = $('toast');
+  t.textContent = m; t.classList.add('on');
+  clearTimeout(toastMinuteur);
+  toastMinuteur = setTimeout(()=>t.classList.remove('on'), 2800);
+}
 
+function favTries(type){
+  return FAV.filter(f=>f.type === type)
+    .sort((a,b)=>a.nom.localeCompare(b.nom, 'fr', {sensitivity:'base'}));
+}
+function favOption(f){
+  return '<option value="' + esc(f.id) + '">' + esc(f.nom) + '</option>';
+}
+
+/* Un menu par section (insertion immédiate) + un menu de gestion. */
 function rendreFavoris(){
-  const q = ($('favRecherche').value || '').trim().toLowerCase();
-  const visibles = FAV.filter(f=>!q || (f.nom+' '+f.txt+' '+(f.com||'')).toLowerCase().includes(q));
-  if(!FAV.length){
-    $('favListe').innerHTML = '<p class="hint">Aucune prescription mémorisée pour l\u2019instant.</p>';
-    return;
-  }
-  if(!visibles.length){
-    $('favListe').innerHTML = '<p class="hint">Aucun résultat.</p>';
-    return;
-  }
-  let h = '';
-  Object.keys(FAV_TYPES).forEach(function(type){
-    const g = visibles.filter(f=>f.type === type)
-      .sort((a,b)=>a.nom.localeCompare(b.nom, 'fr', {sensitivity:'base'}));
-    if(!g.length) return;
-    h += '<p class="favGroupe">' + esc(FAV_TYPES[type]) + '</p>';
-    g.forEach(function(f){
-      const det = [f.txt];
-      if(f.type === 'img' && f.delai) det.push('Délai : ' + f.delai);
-      if(f.type === 'kine' && (f.seances || f.rythme)) det.push([f.seances && (f.seances + ' séances'), f.rythme].filter(Boolean).join(', '));
-      h += '<div class="favItem">'
-        + '<div class="favTxt"><div class="favNom">' + esc(f.nom) + '</div>'
-        + ((f.nom !== f.txt || det.length > 1) ? '<div class="favDet">' + esc(det.join('\n')) + '</div>' : '')
-        + (f.com ? '<div class="favCom">' + esc(f.com) + '</div>' : '')
-        + '</div>'
-        + '<button type="button" class="primary" data-fav-inserer="' + esc(f.id) + '">Ajouter</button>'
-        + '<button type="button" class="favSup" data-fav-suppr="' + esc(f.id) + '" aria-label="Supprimer">&#10005;</button>'
-        + '</div>';
-    });
+  document.querySelectorAll('select.favSel').forEach(function(sel){
+    const type = sel.dataset.favType;
+    const g = favTries(type);
+    sel.closest('.favBloc').classList.toggle('vide', !g.length);
+    sel.innerHTML = '<option value="">\u2606 Mes prescriptions (' + g.length + ') \u2014 ajouter\u2026</option>'
+      + g.map(favOption).join('');
+    sel.value = '';
   });
-  $('favListe').innerHTML = h;
+  const choix = $('favChoix');
+  const avant = choix.value;
+  if(!FAV.length){
+    choix.innerHTML = '<option value="">Aucune prescription mémorisée</option>';
+  } else {
+    choix.innerHTML = '<option value="">\u2014 Choisir une prescription (' + FAV.length + ') \u2014</option>'
+      + Object.keys(FAV_TYPES).map(function(type){
+          const g = favTries(type);
+          return g.length ? '<optgroup label="' + esc(FAV_TYPES[type]) + '">' + g.map(favOption).join('') + '</optgroup>' : '';
+        }).join('');
+  }
+  choix.value = FAV.some(f=>f.id === avant) ? avant : '';
+  afficherDetailFav();
+}
+
+function afficherDetailFav(){
+  const f = FAV.find(x=>x.id === $('favChoix').value);
+  $('favActions').style.display = f ? '' : 'none';
+  if(!f){ $('favDetail').innerHTML = ''; return; }
+  const det = [f.txt];
+  if(f.type === 'img' && f.delai) det.push('Délai : ' + f.delai);
+  if(f.type === 'kine' && (f.seances || f.rythme)) det.push([f.seances && (f.seances + ' séances'), f.rythme].filter(Boolean).join(', '));
+  $('favDetail').innerHTML = '<div class="favDet">' + esc(det.join('\n')) + '</div>'
+    + (f.com ? '<div class="favCom">' + esc(f.com) + '</div>' : '');
 }
 
 /* Insère une prescription mémorisée dans l'ordonnance en cours. */
@@ -2204,8 +2233,6 @@ document.addEventListener('click', function(ev){
     else favMemoriser({type:'img', txt:it.txt, com:it.indication, delai:it.delai});
     return;
   }
-  if(b.dataset.favInserer !== undefined){ favInserer(b.dataset.favInserer); return; }
-  if(b.dataset.favSuppr !== undefined){ favSupprimer(b.dataset.favSuppr); return; }
   if(b.dataset.suppr !== undefined){
     const uid = +b.dataset.suppr;
     LISTES.img.items = LISTES.img.items.filter(i=>i.uid !== uid);
@@ -2258,6 +2285,8 @@ document.addEventListener('click', function(ev){
                     seances:$('kineSeances').value, rythme:$('kineRythme').value});
       break;
     case 'favExporter': favExporter(); break;
+    case 'favAjouterChoix': if($('favChoix').value) favInserer($('favChoix').value); break;
+    case 'favSupprimerChoix': if($('favChoix').value) favSupprimer($('favChoix').value); break;
     case 'favImporter': $('favFichier').value = ''; $('favFichier').click(); break;
     case 'cbAjouter': {
       ajouterLigne('medic', composerLigne(), true);
@@ -2359,7 +2388,6 @@ function appliquerFormat(champ, fn){
 document.addEventListener('input', function(ev){
   const t = ev.target;
   restaurerTitre();
-  if(t.id === 'favRecherche'){ rendreFavoris(); return; }
   if(t.id === 'nom') appliquerFormat(t, formatNom);
   if(t.id === 'prenom') appliquerFormat(t, formatPrenom);
   if(CHAMPS_DATE[t.id]){
@@ -2388,6 +2416,13 @@ document.addEventListener('input', function(ev){
 document.addEventListener('change', function(ev){
   const t = ev.target;
   if(t.id === 'favFichier'){ favImporter(t.files && t.files[0]); return; }
+  if(t.classList && t.classList.contains('favSel')){
+    const id = t.value;
+    t.value = '';
+    if(id) favInserer(id);
+    return;
+  }
+  if(t.id === 'favChoix'){ afficherDetailFav(); return; }
   if(t.id === 'ddnPick' || t.id === 'dateDocPick'){
     const cible = $(t.id.replace('Pick',''));
     if(cible && t.value){ cible.value = frDepuisIso(t.value); planifier(); }
