@@ -82,8 +82,12 @@ sélectionnable. Pour imprimer, ou pour l'ordonnancier sécurisé pré-imprimé,
   Donnez-lui un nom. Le commentaire est conservé avec la prescription : commentaire de
   la ligne pour un médicament, indication pour l'imagerie et la kinésithérapie (avec le
   délai, le nombre de séances et le rythme).
-- **Réutiliser** : section *Mes prescriptions*, bouton **Ajouter** ; la recherche filtre
-  par nom, texte ou commentaire.
+- **Réutiliser** : dans chaque section (médicaments, imagerie, biologie,
+  kinésithérapie), le menu déroulant **☆ Mes prescriptions** liste les prescriptions
+  mémorisées de ce type ; en choisir une l'ajoute aussitôt à l'ordonnance.
+- **Gérer** : en fin de formulaire, la section *Mes prescriptions* propose un menu
+  regroupant toutes les prescriptions, avec leur détail, **Ajouter à l'ordonnance** et
+  **Supprimer**.
 - **Partager avec un autre appareil** : **Exporter** produit un fichier
   `aaaammjj_prescriptions_LeSacAOrdo.json` (partage ou Téléchargements). Sur l'autre
   appareil : **Importer**, puis choisir ce fichier. Les prescriptions déjà présentes ne
@@ -202,7 +206,7 @@ Deux voies, dans cet ordre de fiabilité :
 ## Publier une mise à jour
 
 1. Modifiez `index.html`.
-2. Dans `sw.js`, incrémentez la ligne `const VERSION = 'lesacaordo-v10';` → `'lesacaordo-v11'`.
+2. Dans `sw.js`, incrémentez la ligne `const VERSION = 'lesacaordo-v11';` → `'lesacaordo-v12'`.
    Sans ce changement, les appareils continueront de servir l'ancienne copie enregistrée.
 3. Remplacez les deux fichiers sur GitHub.
 
