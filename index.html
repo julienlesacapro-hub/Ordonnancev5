@@ -2024,7 +2024,7 @@ function rendreFavoris(){
     const type = sel.dataset.favType;
     const g = favTries(type);
     sel.closest('.favBloc').classList.toggle('vide', !g.length);
-    sel.innerHTML = '<option value="">\u2606 Mes prescriptions (' + g.length + ') \u2014 choisir pour ajouter\u2026</option>'
+    sel.innerHTML = '<option value="">\u2606 Mes prescriptions (' + g.length + ') \u2014 ajouter\u2026</option>'
       + g.map(favOption).join('');
     sel.value = '';
   });
