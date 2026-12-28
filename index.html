@@ -1811,7 +1811,7 @@ function infAfficherChamps(){
   box.innerHTML = '<p class="infTitre">À compléter</p>'
     + INF_MODELE.champs.map(function(c, i){
         return '<div class="infChamp"><label for="infC'+i+'">'+esc(c.label)+'</label>'
-          + '<input type="text" id="infC'+i+'" data-inf-champ="'+i+'" autocomplete="off" value="'+esc(INF_MODELE.valeurs[i]||'')+'">'
+          + '<input type="text" id="infC'+i+'" data-inf-champ="'+i+'" autocomplete="off"'+(c.sugg.length?' placeholder="ex. '+esc(c.sugg[0])+'"':'')+' value="'+esc(INF_MODELE.valeurs[i]||'')+'">'
           + (c.sugg.length ? '<div class="chips">' + c.sugg.map(v=>'<button type="button" data-inf-champ-val="'+i+'" data-inf-val="'+esc(v)+'">'+esc(v)+'</button>').join('') + '</div>' : '')
           + '</div>';
       }).join('')
