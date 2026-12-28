@@ -75,6 +75,21 @@ Le PDF contient une image de chaque page (environ 290 ppp) : le texte n'y est pa
 sélectionnable. Pour imprimer, ou pour l'ordonnancier sécurisé pré-imprimé, utilisez
 **Imprimer** dans la même fenêtre : c'est l'ancienne voie, par la fenêtre d'impression.
 
+## Retoucher le document à la main
+
+Dans l'aperçu, **✎ Retoucher le document** rend tout le texte de la page modifiable :
+identité du patient, date, prescription, signature, mais aussi l'en-tête (colonne
+latérale, bloc DCSSA de l'en-tête sobre) et le pied de page.
+
+- Les retouches valent pour le document en cours : elles sont reprises dans le PDF et
+  à l'impression. Tant qu'elles sont actives, les changements du formulaire ne sont plus
+  appliqués à l'aperçu. **Annuler les retouches** revient au texte du formulaire.
+- Le nom du fichier PDF reste calculé à partir du formulaire (nom, prénom, date).
+- **Enregistrer l'en-tête** conserve sur l'appareil la colonne latérale, le pied de
+  page et le bloc DCSSA tels qu'ils sont retouchés : ils servent alors pour toutes les
+  ordonnances et tous les courriers suivants. **En-tête d'origine** (dans l'aperçu ou
+  dans la section Signataire) supprime cette personnalisation.
+
 ## Mes prescriptions (mémorisées sur l'appareil)
 
 - **Mémoriser** : touchez ☆ à côté d'une ligne de médicament ou de biologie, ou
@@ -206,7 +221,7 @@ Deux voies, dans cet ordre de fiabilité :
 ## Publier une mise à jour
 
 1. Modifiez `index.html`.
-2. Dans `sw.js`, incrémentez la ligne `const VERSION = 'lesacaordo-v11';` → `'lesacaordo-v12'`.
+2. Dans `sw.js`, incrémentez la ligne `const VERSION = 'lesacaordo-v12';` → `'lesacaordo-v13'`.
    Sans ce changement, les appareils continueront de servir l'ancienne copie enregistrée.
 3. Remplacez les deux fichiers sur GitHub.
 
