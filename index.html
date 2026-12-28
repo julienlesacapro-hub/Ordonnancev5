@@ -23,7 +23,7 @@
 :root{
   --bg:#eef1f5; --panel:#fff; --line:#c9d2dd; --text:#1b2531;
   --muted:#5d6b7d; --accent:#12457f; --soft:#e5eefa; --warn:#a5341f;
-  --barre:56px; --safe:env(safe-area-inset-bottom,0px);
+  --barre:0px; --safe:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:rgba(18,69,127,.12)}
 html,body{margin:0;padding:0}
@@ -38,7 +38,10 @@ body{
   padding:10px 12px calc(10px + env(safe-area-inset-top,0px));
   padding-top:calc(10px + env(safe-area-inset-top,0px));
 }
-#top h1{font-size:14px;margin:0 0 9px;font-weight:600;display:flex;align-items:center;gap:8px}
+#topLigne{display:flex;align-items:center;gap:8px;margin:0 0 9px}
+#top h1{font-size:14px;margin:0;font-weight:600;display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+#top h1 b{white-space:nowrap}
+#sousTitre{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #top h1 span{opacity:.8;font-weight:400;font-size:11.5px}
 #top h1 .logo{width:30px;height:30px;border-radius:7px;flex:0 0 auto;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 #top h1 b{font-size:16px;font-weight:700;letter-spacing:.2px}
@@ -130,6 +133,16 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);font-size:13px;padding:8px 11px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin:7px 0 0}
+.guide{margin:10px 0 4px;padding:10px 11px 12px;border:1.5px solid #e0c27a;border-radius:9px;background:#fffaf0}
+.guide:empty{display:none}
+.guide .gTete{display:flex;align-items:center;gap:8px}
+.guide .gTitre{flex:1;margin:0;font-size:12px;font-weight:700;color:#7a5306;text-transform:uppercase;letter-spacing:.4px}
+.guide .gTete button{font-size:13px;padding:7px 11px}
+.guide .gChamp{margin-top:10px}
+.guide .gChamp > label{margin-top:0}
+.guide input.vide{border-color:#d9a032;background:#fff}
+.guide .gOk{font-size:12.5px;color:#2f7a3a;margin:10px 0 0}
+.guide .gReste{font-size:12.5px;color:#9a5b00;margin:10px 0 0}
 .chips button{font-size:12.5px;padding:7px 10px;border-radius:14px;background:var(--soft);
   border:1px solid #cbdcf2;color:var(--accent);font-weight:600}
 
@@ -148,14 +161,19 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
 .sub{margin:10px 0 0}
 .sub.off{display:none}
 
-/* ---- barre d'action basse ---- */
-#barre{
-  position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;
-  padding:8px 10px calc(8px + var(--safe));background:#fff;border-top:1px solid var(--line);
-  box-shadow:0 -3px 14px rgba(0,0,0,.08);
+/* ---- boutons d'action, dans l'en-tête ---- */
+#barre{display:flex;gap:6px;flex:0 0 auto}
+#barre button{font-size:13.5px;padding:7px 11px;line-height:1.15;border-radius:7px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff}
+#barre button.primary{background:#fff;border-color:#fff;color:var(--accent)}
+#barre .compteur{font-size:10px;font-weight:400;opacity:.85;display:block}
+@media (max-width:520px){ #sousTitre{display:none} }
+@media (max-width:400px){
+  #barre{gap:5px}
+  #barre button{padding:7px 8px;font-size:13px}
+  #top h1 b{font-size:15px}
+  #top h1 .logo{width:26px;height:26px}
 }
-#barre button{flex:1;font-size:14px;padding:12px 6px}
-#barre .compteur{font-size:11px;font-weight:400;opacity:.8;display:block}
 
 /* ---- aperçu ---- */
 .pagebox{overflow:hidden;margin:0 auto 16px;position:relative}
@@ -169,8 +187,15 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
   #formPane{width:430px;flex:0 0 430px;overflow-y:auto;height:100%;padding-bottom:40px}
   #previewPane{display:block !important;flex:1;overflow-y:auto;height:100%;padding:18px}
   body.vue-apercu #formPane{display:block}
-  #barre{position:static;box-shadow:none}
+  #btnVue{display:none}
   #top{padding-bottom:10px}
+}
+
+/* écrans larges : la page occupe exactement la fenêtre, la barre reste visible */
+@media screen and (min-width:900px){
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+  #top,#maj{flex:0 0 auto}
+  #wrap{flex:1 1 auto;min-height:0;height:auto}
 }
 
 /* ============================================================
@@ -321,7 +346,14 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
 <body>
 
 <div id="top">
-  <h1><img class="logo" src="./icon-192.png" alt=""><b>LeSacAOrdo</b> <span id="sousTitre">SMHEP — HNIA Sainte-Anne</span></h1>
+  <div id="topLigne">
+    <h1><img class="logo" src="./icon-192.png" alt=""><b>LeSacAOrdo</b> <span id="sousTitre">SMHEP — HNIA Sainte-Anne</span></h1>
+    <div id="barre">
+      <button type="button" id="btnVue">Aperçu<span class="compteur" id="cptPages"></span></button>
+      <button type="button" id="btnReset">Effacer</button>
+      <button type="button" class="primary" id="btnPdf">PDF</button>
+    </div>
+  </div>
   <div id="modes">
     <button type="button" data-mode="ordo" class="on">Ordonnances</button>
     <button type="button" data-mode="lettre">Courriers</button>
@@ -409,12 +441,13 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
 
     <div class="favBloc vide" data-fav-bloc="medic"><select class="favSel" data-fav-type="medic" aria-label="Mes prescriptions — médicaments"></select></div>
     <div id="medicList"></div>
+    <div id="medicChamps" class="guide"></div>
     <div class="btns">
       <button type="button" class="ghost" id="addMedic">+ Ligne vide</button>
       <button type="button" class="ghost" id="toutesLettres">Écrire en toutes lettres</button>
     </div>
 
-    <label>Modèles — les « xx » restent à compléter</label>
+    <label>Modèles — touchez-en un, puis complétez les champs proposés</label>
     <div class="chips" id="medicModeles"></div>
 
     <div class="bloc">
@@ -510,6 +543,7 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
     <div class="favBloc vide" data-fav-bloc="inf"><select class="favSel" data-fav-type="inf" aria-label="Mes prescriptions — soins infirmiers"></select></div>
     <label>Acte infirmier</label>
     <select id="infActe"></select>
+    <div id="infChamps" class="guide"></div>
     <label>Prescription (modifiable — une ligne par acte)</label>
     <div class="avecmic">
       <textarea id="infTexte" rows="4"></textarea>
@@ -517,9 +551,11 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
     </div>
     <p class="hint">Le médicament à injecter ou à perfuser (nom, dose, durée) se prescrit aussi sur l'ordonnance médicamenteuse.</p>
     <div class="row">
-      <div><label>Fréquence</label><input type="text" id="infFrequence" placeholder="ex. 1 fois par jour, tous les 2 jours"></div>
-      <div><label>Durée</label><input type="text" id="infDuree" placeholder="ex. 10 jours, 1 mois"></div>
+      <div><label>Fréquence</label><input type="text" id="infFrequence" placeholder="toucher une suggestion ou écrire"></div>
+      <div><label>Durée</label><input type="text" id="infDuree" placeholder="toucher une suggestion ou écrire"></div>
     </div>
+    <div class="chips" id="infFreqChips"></div>
+    <div class="chips" id="infDureeChips"></div>
     <label class="check"><input type="checkbox" id="infDomicile" checked><span>Soins à réaliser au domicile du patient</span></label>
     <label class="check"><input type="checkbox" id="infFeries"><span>Y compris les dimanches et jours fériés</span></label>
     <label class="check"><input type="checkbox" id="infRenouv"><span>« À renouveler selon l'évolution »</span></label>
@@ -655,11 +691,6 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
 <div id="measure"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<div id="barre">
-  <button type="button" id="btnVue">Aperçu<span class="compteur" id="cptPages"></span></button>
-  <button type="button" id="btnReset">Effacer</button>
-  <button type="button" class="primary" id="btnPdf">PDF</button>
-</div>
 
 <div id="dial">
   <div class="boite">
@@ -1027,21 +1058,25 @@ const SIGNATAIRES = [
 
 /* ---- Modèles de lignes médicamenteuses : posologies volontairement en
    « xx » — c'est au prescripteur de les renseigner. ---- */
+/* Modèles de lignes. Chaque {Libellé|suggestion|…} devient un champ à remplir
+   (suggestions en un toucher) ; la ligne d'ordonnance se met à jour en direct. */
+const DUREES_J = "3 jours|5 jours|7 jours|10 jours|15 jours";
+const DUREES_S = "1 semaine|2 semaines|3 semaines|4 semaines|6 semaines";
 const MEDIC_MODELES = [
-  ["Paracétamol", "PARACÉTAMOL 1 g : un comprimé toutes les 6 heures si douleurs, pendant xx jours."],
-  ["Néfopam", "NÉFOPAM 30 mg : un comprimé toutes les 6 heures si douleurs, pendant xx jours."],
-  ["Kétoprofène LP", "KÉTOPROFÈNE LP 100 mg : un comprimé matin et soir pendant xx jours."],
-  ["AINS local", "AINS topique : une application locale xx fois par jour pendant xx jours."],
-  ["Antalgique palier 2", "Antalgique de palier 2 xx mg : un comprimé toutes les xx heures si douleurs non contrôlées, pendant xx jours."],
-  ["Corticoïde oral", "Corticothérapie orale xx mg : xx comprimés le matin pendant xx jours."],
-  ["Antibiotique", "Antibiotique xx mg : xx comprimés xx fois par jour pendant xx jours."],
-  ["IPP", "IPP xx mg : un comprimé par jour pendant la durée du traitement."],
-  ["Myorelaxant", "MYORELAXANT xx mg : un comprimé xx fois par jour pendant xx jours."],
+  ["Paracétamol", "PARACÉTAMOL 1 g : un comprimé toutes les 6 heures si douleurs, pendant {Durée|"+DUREES_J+"}."],
+  ["Néfopam", "NÉFOPAM 30 mg : un comprimé toutes les 6 heures si douleurs, pendant {Durée|"+DUREES_J+"}."],
+  ["Kétoprofène LP", "KÉTOPROFÈNE LP 100 mg : un comprimé matin et soir pendant {Durée|"+DUREES_J+"}."],
+  ["AINS local", "{AINS topique (nom)} : une application locale {Nombre d'applications par jour|2|3|4} fois par jour pendant {Durée|"+DUREES_J+"}."],
+  ["Antalgique palier 2", "{Antalgique de palier 2 (nom et dosage)} : un comprimé toutes les {Intervalle entre les prises, en heures|4|6|8} heures si douleurs non contrôlées, pendant {Durée|"+DUREES_J+"}."],
+  ["Corticoïde oral", "{Corticoïde oral (nom et dosage)} : {Nombre de comprimés|1|2|3|4} comprimé(s) le matin pendant {Durée|"+DUREES_J+"}."],
+  ["Antibiotique", "{Antibiotique (nom et dosage)} : {Nombre de comprimés par prise|1|2} comprimé(s) {Nombre de prises par jour|2|3} fois par jour pendant {Durée|5 jours|7 jours|10 jours|14 jours}."],
+  ["IPP", "{IPP (nom et dosage)} : un comprimé par jour pendant la durée du traitement."],
+  ["Myorelaxant", "{Myorelaxant (nom et dosage)} : un comprimé {Nombre de prises par jour|1|2|3} fois par jour pendant {Durée|"+DUREES_J+"}."],
   ["Cryothérapie", "Cryothérapie locale 15 minutes, 3 à 4 fois par jour."],
-  ["Repos sportif", "Repos sportif complet pendant xx jours, puis reprise progressive."],
-  ["Attelle / orthèse", "Port d\u2019une attelle de xx pendant xx semaines, à retirer pour la rééducation."],
-  ["Cannes anglaises", "Location de deux cannes anglaises pendant xx semaines."],
-  ["Contention", "Contention veineuse classe xx, à porter la journée pendant xx semaines."]
+  ["Repos sportif", "Repos sportif complet pendant {Durée|7 jours|15 jours|3 semaines|1 mois|6 semaines}, puis reprise progressive."],
+  ["Attelle / orthèse", "Port d\u2019une attelle {Type d'attelle|de cheville|de genou|de poignet|de coude|d\u2019épaule|de doigt} pendant {Durée|"+DUREES_S+"}, à retirer pour la rééducation."],
+  ["Cannes anglaises", "Location de deux cannes anglaises pendant {Durée|"+DUREES_S+"}."],
+  ["Contention", "Contention veineuse classe {Classe|1|2|3|4}, à porter la journée pendant {Durée|"+DUREES_S+"}."]
 ];
 
 /* ---- Composeur de ligne ---- */
@@ -1126,22 +1161,49 @@ const KINE_SITUATIONS = [
   {id:'lymphatique', label:"Drainage lymphatique", txt:"des séances de drainage lymphatique manuel avec bandages de décongestion et éducation à l'auto-drainage."}
 ];
 
-/* Modèles d'actes infirmiers : les « xx » restent à compléter. */
+/* Modèles d'actes infirmiers. Chaque {Libellé|suggestion|…} devient un champ
+   à remplir, avec ses suggestions en un toucher ; le texte se met à jour en direct. */
 const INF_ACTES = [
   {id:'libre', label:"— Rédaction libre —", txt:"", freq:"", duree:""},
-  {id:'pansSimple', label:"Pansement simple", txt:"Soins de pansement simple de xx (localisation)", freq:"tous les 2 jours", duree:"xx jours"},
-  {id:'pansComplexe', label:"Pansement complexe (plaie chronique, ulcère, escarre)", txt:"Soins de pansement complexe de xx (localisation, type de plaie), avec détersion si nécessaire\nProtocole de pansement : xx", freq:"xx fois par semaine", duree:"xx semaines"},
-  {id:'postop', label:"Pansement post-opératoire", txt:"Soins de pansement post-opératoire de la cicatrice de xx", freq:"tous les 2 jours", duree:"jusqu'à cicatrisation"},
-  {id:'fils', label:"Ablation de fils / d'agrafes", txt:"Ablation des fils (ou agrafes) de la cicatrice de xx à J xx de l'intervention", freq:"", duree:""},
-  {id:'sc', label:"Injection sous-cutanée (ex. anticoagulant)", txt:"Injection sous-cutanée de xx (produit prescrit sur ordonnance séparée)", freq:"1 fois par jour", duree:"xx jours"},
-  {id:'im', label:"Injection intramusculaire", txt:"Injection intramusculaire de xx (produit prescrit sur ordonnance séparée)", freq:"xx", duree:"xx"},
-  {id:'perf', label:"Perfusion", txt:"Pose et surveillance d'une perfusion de xx (produit prescrit sur ordonnance séparée)", freq:"xx", duree:"xx jours"},
-  {id:'prelev', label:"Prélèvement sanguin", txt:"Prélèvement sanguin veineux pour les analyses prescrites sur ordonnance séparée", freq:"", duree:""},
-  {id:'glyc', label:"Surveillance glycémique", txt:"Surveillance de la glycémie capillaire", freq:"xx fois par jour", duree:"xx jours"},
-  {id:'pilulier', label:"Préparation et administration des médicaments", txt:"Préparation du pilulier et surveillance de la prise des traitements per os", freq:"1 fois par semaine (préparation), xx (administration)", duree:"xx"},
-  {id:'contention', label:"Contention", txt:"Pose de bandes (ou bas) de contention des membres inférieurs", freq:"1 fois par jour", duree:"xx jours"},
-  {id:'surv', label:"Surveillance clinique", txt:"Surveillance clinique : xx (pression artérielle, pouls, température, état cutané…)", freq:"xx", duree:"xx"}
+  {id:'pansSimple', label:"Pansement simple",
+   txt:"Soins de pansement simple de la plaie {Localisation|de la jambe droite|de la jambe gauche|de la main droite|de la main gauche|du pied droit|du pied gauche|du cuir chevelu}",
+   freq:"tous les 2 jours", duree:""},
+  {id:'pansComplexe', label:"Pansement complexe (plaie chronique, ulcère, escarre)",
+   txt:"Soins de pansement complexe : {Type de plaie|ulcère veineux|ulcère artériel|escarre|plaie chronique|brûlure} {Localisation|de la jambe droite|de la jambe gauche|du talon droit|du talon gauche|du sacrum}, avec détersion si nécessaire\nProtocole de pansement : {Protocole|hydrocolloïde|hydrocellulaire|alginate|interface|selon l'évolution de la plaie}",
+   freq:"3 fois par semaine", duree:""},
+  {id:'postop', label:"Pansement post-opératoire",
+   txt:"Soins de pansement post-opératoire de la cicatrice {Localisation|du genou droit|du genou gauche|de l'épaule droite|de l'épaule gauche|de la cheville droite|de la cheville gauche}",
+   freq:"tous les 2 jours", duree:"jusqu'à cicatrisation"},
+  {id:'fils', label:"Ablation de fils / d'agrafes",
+   txt:"Ablation des {Fils ou agrafes|fils|agrafes} de la cicatrice {Localisation|du genou droit|du genou gauche|de l'épaule droite|de l'épaule gauche|de la main droite|de la main gauche} à J{Jour post-opératoire|10|12|14|15|21} de l'intervention",
+   freq:"", duree:""},
+  {id:'sc', label:"Injection sous-cutanée (ex. anticoagulant)",
+   txt:"Injection sous-cutanée de {Produit|énoxaparine|tinzaparine|fondaparinux|insuline} (produit prescrit sur ordonnance séparée)",
+   freq:"1 fois par jour", duree:""},
+  {id:'im', label:"Injection intramusculaire",
+   txt:"Injection intramusculaire de {Produit} (produit prescrit sur ordonnance séparée)",
+   freq:"", duree:""},
+  {id:'perf', label:"Perfusion",
+   txt:"Pose et surveillance d'une perfusion de {Produit} (produit prescrit sur ordonnance séparée)",
+   freq:"", duree:""},
+  {id:'prelev', label:"Prélèvement sanguin",
+   txt:"Prélèvement sanguin veineux pour les analyses prescrites sur ordonnance séparée",
+   freq:"", duree:""},
+  {id:'glyc', label:"Surveillance glycémique",
+   txt:"Surveillance de la glycémie capillaire",
+   freq:"3 fois par jour", duree:""},
+  {id:'pilulier', label:"Préparation et administration des médicaments",
+   txt:"Préparation du pilulier et surveillance de la prise des traitements per os",
+   freq:"1 fois par semaine", duree:""},
+  {id:'contention', label:"Contention",
+   txt:"Pose de {Type|bandes|bas} de contention {Membre(s)|des deux membres inférieurs|du membre inférieur droit|du membre inférieur gauche}",
+   freq:"1 fois par jour", duree:""},
+  {id:'surv', label:"Surveillance clinique",
+   txt:"Surveillance clinique : {Paramètres à surveiller|pression artérielle et pouls|température|état cutané|poids|douleur}",
+   freq:"", duree:""}
 ];
+const INF_FREQ = ["1 fois par jour","2 fois par jour","3 fois par jour","tous les 2 jours","3 fois par semaine","1 fois par semaine"];
+const INF_DUREE = ["7 jours","10 jours","15 jours","1 mois","3 mois","jusqu'à cicatrisation"];
 
 const KINE_ANNUAIRE = {vestib:"Annuaire des kinésithérapeutes vestibulaires : www.sfkv.fr"};
 
@@ -1323,6 +1385,8 @@ function buildForm(){
   $('signataire').innerHTML = SIGNATAIRES.map((s,i)=>'<option value="'+s.id+'">'+esc(s.nom)+'</option>').join('');
   $('kineSituation').innerHTML = KINE_SITUATIONS.map(k=>'<option value="'+k.id+'">'+esc(k.label)+'</option>').join('');
   $('infActe').innerHTML = INF_ACTES.map(k=>'<option value="'+k.id+'">'+esc(k.label)+'</option>').join('');
+  $('infFreqChips').innerHTML = INF_FREQ.map(v=>'<button type="button" data-inf-val="'+esc(v)+'" data-inf-cible="infFrequence">'+esc(v)+'</button>').join('');
+  $('infDureeChips').innerHTML = INF_DUREE.map(v=>'<button type="button" data-inf-val="'+esc(v)+'" data-inf-cible="infDuree">'+esc(v)+'</button>').join('');
 
   $('medicModeles').innerHTML = MEDIC_MODELES
     .map((m,i)=>'<button type="button" data-modele="'+i+'">'+esc(m[0])+'</button>').join('');
@@ -1728,6 +1792,126 @@ function docKine(d){
   if(KINE_ANNUAIRE[d.kineSituation]) blocs.push('<p class="pg-para">'+txt(KINE_ANNUAIRE[d.kineSituation])+'</p>');
 
   return paginer(tete, blocs, piedOrdo(d), d);
+}
+
+/* ---- Remplissage guidé des modèles d'actes infirmiers ---- */
+/* ---- Remplissage guidé des modèles (médicaments, soins infirmiers) ----
+   Gabarit : texte avec des {Libellé|suggestion|…}. Chaque emplacement devient
+   un champ ; le texte composé est réécrit en direct dans sa cible. */
+const GUIDES = {
+  inf: {box:'infChamps', m:null, titre:'À compléter', fin:false,
+        ecrire:function(t){ $('infTexte').value = t; autoGrow($('infTexte')); }},
+  medic: {box:'medicChamps', m:null, uid:null, titre:'', fin:true,
+        ecrire:function(t){
+          const it = LISTES.medic.items.find(i=>i.uid===this.uid);
+          if(!it){ guideDetacher('medic'); return; }
+          it.txt = t;
+          const ta = $('tx'+this.uid);
+          if(ta){ ta.value = t; autoGrow(ta); }
+        }}
+};
+function guideAnalyser(gabarit){
+  const champs = [];
+  gabarit.replace(/\{([^}]*)\}/g, function(m, contenu){
+    const parts = contenu.split('|');
+    champs.push({label: parts[0], sugg: parts.slice(1)});
+    return m;
+  });
+  return champs;
+}
+function guideTexte(gabarit, valeurs){
+  let k = 0;
+  return gabarit.replace(/\{[^}]*\}/g, function(){
+    const v = ((valeurs && valeurs[k++]) || '').trim();
+    return v || '……';
+  });
+}
+function guideComposer(cle){
+  const g = GUIDES[cle];
+  if(!g.m) return;
+  g.ecrire(guideTexte(g.m.gabarit, g.m.valeurs));
+  guideEtat(cle);
+}
+function guideEtat(cle){
+  const g = GUIDES[cle];
+  if(!g.m) return;
+  const box = $(g.box);
+  const reste = g.m.valeurs.filter(v=>!(v||'').trim()).length;
+  const el = box.querySelector('.gBilan');
+  if(el){
+    el.className = 'gBilan ' + (reste ? 'gReste' : 'gOk');
+    el.textContent = reste ? reste + ' élément(s) à compléter — ils apparaissent « …… » sur l\u2019ordonnance.'
+                           : '\u2713 Prescription complète.';
+  }
+  box.querySelectorAll('input[data-guide-champ]').forEach(function(inp){
+    inp.classList.toggle('vide', !inp.value.trim());
+  });
+}
+function guideAfficher(cle){
+  const g = GUIDES[cle], box = $(g.box);
+  if(!g.m || !g.m.champs.length){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="gTete"><p class="gTitre">' + esc(g.m.titre) + '</p>'
+    + (g.fin ? '<button type="button" class="primary" data-guide-fin="'+cle+'">Terminé</button>' : '') + '</div>'
+    + g.m.champs.map(function(c, i){
+        const id = 'gd-'+cle+'-'+i;
+        return '<div class="gChamp"><label for="'+id+'">'+esc(c.label)+'</label>'
+          + '<input type="text" id="'+id+'" data-guide="'+cle+'" data-guide-champ="'+i+'" autocomplete="off"'
+          + (c.sugg.length ? ' placeholder="ex. '+esc(c.sugg[0])+'"' : '')
+          + ' value="'+esc(g.m.valeurs[i]||'')+'">'
+          + (c.sugg.length ? '<div class="chips">' + c.sugg.map(v=>'<button type="button" data-guide-sug="'+cle+'" data-guide-champ="'+i+'" data-guide-val="'+esc(v)+'">'+esc(v)+'</button>').join('') + '</div>' : '')
+          + '</div>';
+      }).join('')
+    + '<p class="gBilan"></p>';
+  guideEtat(cle);
+}
+/* Démarre le remplissage guidé ; renvoie false si le gabarit n'a aucun champ. */
+function guideDemarrer(cle, gabarit, titre){
+  const g = GUIDES[cle];
+  const champs = guideAnalyser(gabarit);
+  if(!champs.length){ guideDetacher(cle); return false; }
+  g.m = {gabarit: gabarit, champs: champs, valeurs: champs.map(()=>''), titre: titre};
+  guideComposer(cle);
+  guideAfficher(cle);
+  const premier = $(g.box).querySelector('input');
+  if(premier){ premier.focus(); premier.scrollIntoView({block:'center', behavior:'smooth'}); }
+  return true;
+}
+/* Une modification directe du texte détache le modèle (le texte saisi prime). */
+function guideDetacher(cle){
+  const g = GUIDES[cle];
+  if(!g.m) return;
+  g.m = null; g.uid = null;
+  $(g.box).innerHTML = '';
+}
+function guideValeur(cle, i, v){
+  const g = GUIDES[cle];
+  if(!g.m) return;
+  g.m.valeurs[i] = v;
+  guideComposer(cle);
+  planifier();
+}
+
+function infChoisirActe(id){
+  const s = INF_ACTES.find(k=>k.id===id);
+  const g = GUIDES.inf;
+  if(!s || !s.txt){ guideDetacher('inf'); return; }
+  const actuel = $('infTexte').value.trim();
+  const rempli = g.m && g.m.valeurs.some(v=>(v||'').trim());
+  if(actuel && (!g.m || rempli) && !confirm('Remplacer le texte de la prescription ?')){ return; }
+  $('infFrequence').value = s.freq;
+  $('infDuree').value = s.duree;
+  if(!guideDemarrer('inf', s.txt, 'À compléter')){ $('infTexte').value = s.txt; autoGrow($('infTexte')); }
+  planifier();
+}
+function medicModele(i){
+  const m = MEDIC_MODELES[i];
+  /* la ligne vide d'attente est remplacée plutôt que laissée au-dessus */
+  LISTES.medic.items = LISTES.medic.items.filter(x=>x.txt.trim() || (x.com||'').trim());
+  if(!/\{/.test(m[1])){ ajouterLigne('medic', m[1], true); return; }
+  ajouterLigne('medic', guideTexte(m[1], []), true);
+  const it = LISTES.medic.items[LISTES.medic.items.length - 1];
+  GUIDES.medic.uid = it.uid;
+  guideDemarrer('medic', m[1], 'À compléter — ' + m[0]);
 }
 
 function docInf(d){
@@ -2286,6 +2470,7 @@ function favInserer(id){
     ajouterLigne('img', f.txt, true, {indication:f.com || '', delai:f.delai || ''});
   } else if(f.type === 'inf'){
     cocher('d_inf');
+    guideDetacher('inf'); $('infActe').value = 'libre';
     const actuel = $('infTexte').value.trim();
     if(actuel && actuel !== f.txt && !confirm('Remplacer la prescription de soins infirmiers en cours ?')) return;
     $('infTexte').value = f.txt;
@@ -2459,13 +2644,24 @@ document.addEventListener('click', function(ev){
     return;
   }
   if(b.dataset.modele !== undefined){
-    ajouterLigne('medic', MEDIC_MODELES[+b.dataset.modele][1], true);
-    const el = derniereZone('medic');
-    if(el) viserXX(el);
+    medicModele(+b.dataset.modele);
     return;
   }
   if(b.dataset.img !== undefined){ ajouterLigne('img', IMG_MODALITES[+b.dataset.img][1], true); return; }
   if(b.dataset.dest !== undefined){ $('destinataire').value = b.dataset.dest; planifier(); return; }
+  if(b.dataset.guideSug){
+    const cle = b.dataset.guideSug, i = +b.dataset.guideChamp;
+    const inp = $('gd-'+cle+'-'+i); if(inp) inp.value = b.dataset.guideVal;
+    guideValeur(cle, i, b.dataset.guideVal);
+    const suivant = Array.from($(GUIDES[cle].box).querySelectorAll('input[data-guide-champ]')).find(x=>!x.value.trim());
+    if(suivant) suivant.focus();
+    return;
+  }
+  if(b.dataset.guideFin){ guideDetacher(b.dataset.guideFin); return; }
+  if(b.dataset.infVal !== undefined && b.dataset.infCible){
+    $(b.dataset.infCible).value = b.dataset.infVal;
+    planifier(); return;
+  }
   if(b.dataset.prefixe !== undefined){ insererDansChamp($(b.dataset.vers), b.dataset.prefixe); return; }
   if(b.dataset.certif !== undefined){
     const d = readForm();
@@ -2589,6 +2785,7 @@ document.addEventListener('click', function(ev){
       LISTES.bio.items = EXAMENS_BIO.map(e=>({uid:++UID, coche:!!e.def, txt:e.txt})); rendreListe('bio');
       $('kineSituation').value = 'libre';
       $('infActe').value = 'libre';
+      guideDetacher('inf'); guideDetacher('medic');
       ['secuLot','secuTaillePoids'].forEach(id=>$(id).value='');
       viderComposeur();
       $('dateDoc').value = todayFr();
@@ -2618,6 +2815,11 @@ function appliquerFormat(champ, fn){
 
 document.addEventListener('input', function(ev){
   const t = ev.target;
+  if(t.dataset && t.dataset.guide && t.dataset.guideChamp !== undefined){
+    guideValeur(t.dataset.guide, +t.dataset.guideChamp, t.value); return;
+  }
+  if(t.id === 'infTexte') guideDetacher('inf');
+  if(GUIDES.medic.m && t.id === 'tx'+GUIDES.medic.uid) guideDetacher('medic');
   if(t.closest && t.closest('#preview')){
     clearTimeout(minuteur);
     minuteur = setTimeout(signalerDebordement, 250);
@@ -2670,18 +2872,7 @@ document.addEventListener('change', function(ev){
     const it = L.items.find(i=>i.uid===uid);
     if(it){ if(t.dataset.role==='coche') it.coche = t.checked; else it.delai = t.value; }
   }
-  if(t.id==='infActe'){
-    const s = INF_ACTES.find(k=>k.id===t.value);
-    if(s && s.txt){
-      const actuel = $('infTexte').value.trim();
-      if(!actuel || confirm('Remplacer le texte de la prescription ?')){
-        $('infTexte').value = s.txt;
-        $('infFrequence').value = s.freq;
-        $('infDuree').value = s.duree;
-        autoGrow($('infTexte'));
-      }
-    }
-  }
+  if(t.id==='infActe'){ infChoisirActe(t.value); }
   if(t.id==='kineSituation'){
     const s = KINE_SITUATIONS.find(k=>k.id===t.value);
     if(s && s.txt){

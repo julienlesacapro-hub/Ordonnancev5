@@ -75,13 +75,30 @@ Le PDF contient une image de chaque page (environ 290 ppp) : le texte n'y est pa
 sélectionnable. Pour imprimer, ou pour l'ordonnancier sécurisé pré-imprimé, utilisez
 **Imprimer** dans la même fenêtre : c'est l'ancienne voie, par la fenêtre d'impression.
 
+## Modèles de médicaments : remplissage guidé
+
+Touchez un modèle (Paracétamol, Antibiotique, Attelle…) : la ligne est ajoutée à
+l'ordonnance et un encadré **À compléter** propose un champ par élément manquant (nom et
+dosage, nombre de comprimés, nombre de prises, durée, type d'attelle…), avec des
+suggestions en un toucher pour les durées, nombres et types. La ligne se met à jour en
+direct ; un élément vide apparaît « …… ». **Terminé** ferme l'encadré ; modifier la
+ligne à la main la détache du modèle. Aucune molécule ni posologie n'est suggérée pour
+les champs « nom et dosage ».
+
 ## Ordonnance de soins infirmiers
 
-Cochez **Soins infirmiers** dans « Ordonnances à produire ». La section propose des
-modèles d'actes (pansements, ablation de fils, injections, perfusion, prélèvement,
-surveillance glycémique, pilulier, contention, surveillance clinique) dont les « xx »
-restent à compléter, une ligne par acte, la fréquence, la durée, les mentions
-« domicile », « dimanches et jours fériés » et « à renouveler », et une indication.
+Cochez **Soins infirmiers** dans « Ordonnances à produire », puis choisissez un acte
+(pansements, ablation de fils, injections, perfusion, prélèvement, surveillance
+glycémique, pilulier, contention, surveillance clinique).
+
+- Un encadré **À compléter** présente un champ par élément manquant (localisation,
+  produit, jour post-opératoire…), avec des suggestions en un toucher. Le texte de la
+  prescription se met à jour en direct ; ce qui reste vide apparaît « …… » sur
+  l'ordonnance, et l'encadré indique combien d'éléments manquent.
+- **Fréquence** et **Durée** se remplissent d'un toucher sur une suggestion, ou au clavier.
+- Modifier directement le texte de la prescription détache le modèle : le texte saisi
+  prime et l'encadré disparaît.
+- Mentions « domicile », « dimanches et jours fériés » et « à renouveler », et indication.
 Le produit à injecter ou à perfuser se prescrit aussi sur l'ordonnance médicamenteuse.
 
 ## Retoucher le document à la main
@@ -231,7 +248,7 @@ Deux voies, dans cet ordre de fiabilité :
 ## Publier une mise à jour
 
 1. Modifiez `index.html`.
-2. Dans `sw.js`, incrémentez la ligne `const VERSION = 'lesacaordo-v13';` → `'lesacaordo-v14'`.
+2. Dans `sw.js`, incrémentez la ligne `const VERSION = 'lesacaordo-v16';` → `'lesacaordo-v17'`.
    Sans ce changement, les appareils continueront de servir l'ancienne copie enregistrée.
 3. Remplacez les deux fichiers sur GitHub.
 
