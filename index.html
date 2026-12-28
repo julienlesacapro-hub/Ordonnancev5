@@ -23,7 +23,7 @@
 :root{
   --bg:#eef1f5; --panel:#fff; --line:#c9d2dd; --text:#1b2531;
   --muted:#5d6b7d; --accent:#12457f; --soft:#e5eefa; --warn:#a5341f;
-  --barre:56px; --safe:env(safe-area-inset-bottom,0px);
+  --barre:0px; --safe:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:rgba(18,69,127,.12)}
 html,body{margin:0;padding:0}
@@ -38,7 +38,10 @@ body{
   padding:10px 12px calc(10px + env(safe-area-inset-top,0px));
   padding-top:calc(10px + env(safe-area-inset-top,0px));
 }
-#top h1{font-size:14px;margin:0 0 9px;font-weight:600;display:flex;align-items:center;gap:8px}
+#topLigne{display:flex;align-items:center;gap:8px;margin:0 0 9px}
+#top h1{font-size:14px;margin:0;font-weight:600;display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+#top h1 b{white-space:nowrap}
+#sousTitre{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #top h1 span{opacity:.8;font-weight:400;font-size:11.5px}
 #top h1 .logo{width:30px;height:30px;border-radius:7px;flex:0 0 auto;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 #top h1 b{font-size:16px;font-weight:700;letter-spacing:.2px}
@@ -158,14 +161,19 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
 .sub{margin:10px 0 0}
 .sub.off{display:none}
 
-/* ---- barre d'action basse ---- */
-#barre{
-  position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;
-  padding:8px 10px calc(8px + var(--safe));background:#fff;border-top:1px solid var(--line);
-  box-shadow:0 -3px 14px rgba(0,0,0,.08);
+/* ---- boutons d'action, dans l'en-tête ---- */
+#barre{display:flex;gap:6px;flex:0 0 auto}
+#barre button{font-size:13.5px;padding:7px 11px;line-height:1.15;border-radius:7px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff}
+#barre button.primary{background:#fff;border-color:#fff;color:var(--accent)}
+#barre .compteur{font-size:10px;font-weight:400;opacity:.85;display:block}
+@media (max-width:520px){ #sousTitre{display:none} }
+@media (max-width:400px){
+  #barre{gap:5px}
+  #barre button{padding:7px 8px;font-size:13px}
+  #top h1 b{font-size:15px}
+  #top h1 .logo{width:26px;height:26px}
 }
-#barre button{flex:1;font-size:14px;padding:12px 6px}
-#barre .compteur{font-size:11px;font-weight:400;opacity:.8;display:block}
 
 /* ---- aperçu ---- */
 .pagebox{overflow:hidden;margin:0 auto 16px;position:relative}
@@ -179,14 +187,14 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
   #formPane{width:430px;flex:0 0 430px;overflow-y:auto;height:100%;padding-bottom:40px}
   #previewPane{display:block !important;flex:1;overflow-y:auto;height:100%;padding:18px}
   body.vue-apercu #formPane{display:block}
-  #barre{position:static;box-shadow:none}
+  #btnVue{display:none}
   #top{padding-bottom:10px}
 }
 
 /* écrans larges : la page occupe exactement la fenêtre, la barre reste visible */
 @media screen and (min-width:900px){
   body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
-  #top,#maj,#barre{flex:0 0 auto}
+  #top,#maj{flex:0 0 auto}
   #wrap{flex:1 1 auto;min-height:0;height:auto}
 }
 
@@ -338,7 +346,14 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
 <body>
 
 <div id="top">
-  <h1><img class="logo" src="./icon-192.png" alt=""><b>LeSacAOrdo</b> <span id="sousTitre">SMHEP — HNIA Sainte-Anne</span></h1>
+  <div id="topLigne">
+    <h1><img class="logo" src="./icon-192.png" alt=""><b>LeSacAOrdo</b> <span id="sousTitre">SMHEP — HNIA Sainte-Anne</span></h1>
+    <div id="barre">
+      <button type="button" id="btnVue">Aperçu<span class="compteur" id="cptPages"></span></button>
+      <button type="button" id="btnReset">Effacer</button>
+      <button type="button" class="primary" id="btnPdf">PDF</button>
+    </div>
+  </div>
   <div id="modes">
     <button type="button" data-mode="ordo" class="on">Ordonnances</button>
     <button type="button" data-mode="lettre">Courriers</button>
@@ -676,11 +691,6 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
 <div id="measure"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<div id="barre">
-  <button type="button" id="btnVue">Aperçu<span class="compteur" id="cptPages"></span></button>
-  <button type="button" id="btnReset">Effacer</button>
-  <button type="button" class="primary" id="btnPdf">PDF</button>
-</div>
 
 <div id="dial">
   <div class="boite">
