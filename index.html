@@ -130,14 +130,16 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);font-size:13px;padding:8px 11px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin:7px 0 0}
-#infChamps{margin:10px 0 4px;padding:10px 11px 12px;border:1.5px solid #e0c27a;border-radius:9px;background:#fffaf0}
-#infChamps:empty{display:none}
-#infChamps .infTitre{margin:0;font-size:12px;font-weight:700;color:#7a5306;text-transform:uppercase;letter-spacing:.4px}
-#infChamps .infChamp{margin-top:10px}
-#infChamps .infChamp > label{margin-top:0}
-#infChamps input.vide{border-color:#d9a032;background:#fff}
-#infChamps .infOk{font-size:12.5px;color:#2f7a3a;margin:10px 0 0}
-#infChamps .infReste{font-size:12.5px;color:#9a5b00;margin:10px 0 0}
+.guide{margin:10px 0 4px;padding:10px 11px 12px;border:1.5px solid #e0c27a;border-radius:9px;background:#fffaf0}
+.guide:empty{display:none}
+.guide .gTete{display:flex;align-items:center;gap:8px}
+.guide .gTitre{flex:1;margin:0;font-size:12px;font-weight:700;color:#7a5306;text-transform:uppercase;letter-spacing:.4px}
+.guide .gTete button{font-size:13px;padding:7px 11px}
+.guide .gChamp{margin-top:10px}
+.guide .gChamp > label{margin-top:0}
+.guide input.vide{border-color:#d9a032;background:#fff}
+.guide .gOk{font-size:12.5px;color:#2f7a3a;margin:10px 0 0}
+.guide .gReste{font-size:12.5px;color:#9a5b00;margin:10px 0 0}
 .chips button{font-size:12.5px;padding:7px 10px;border-radius:14px;background:var(--soft);
   border:1px solid #cbdcf2;color:var(--accent);font-weight:600}
 
@@ -179,6 +181,13 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
   body.vue-apercu #formPane{display:block}
   #barre{position:static;box-shadow:none}
   #top{padding-bottom:10px}
+}
+
+/* écrans larges : la page occupe exactement la fenêtre, la barre reste visible */
+@media screen and (min-width:900px){
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+  #top,#maj,#barre{flex:0 0 auto}
+  #wrap{flex:1 1 auto;min-height:0;height:auto}
 }
 
 /* ============================================================
@@ -417,12 +426,13 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
 
     <div class="favBloc vide" data-fav-bloc="medic"><select class="favSel" data-fav-type="medic" aria-label="Mes prescriptions — médicaments"></select></div>
     <div id="medicList"></div>
+    <div id="medicChamps" class="guide"></div>
     <div class="btns">
       <button type="button" class="ghost" id="addMedic">+ Ligne vide</button>
       <button type="button" class="ghost" id="toutesLettres">Écrire en toutes lettres</button>
     </div>
 
-    <label>Modèles — les « xx » restent à compléter</label>
+    <label>Modèles — touchez-en un, puis complétez les champs proposés</label>
     <div class="chips" id="medicModeles"></div>
 
     <div class="bloc">
@@ -518,7 +528,7 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
     <div class="favBloc vide" data-fav-bloc="inf"><select class="favSel" data-fav-type="inf" aria-label="Mes prescriptions — soins infirmiers"></select></div>
     <label>Acte infirmier</label>
     <select id="infActe"></select>
-    <div id="infChamps"></div>
+    <div id="infChamps" class="guide"></div>
     <label>Prescription (modifiable — une ligne par acte)</label>
     <div class="avecmic">
       <textarea id="infTexte" rows="4"></textarea>
@@ -1038,21 +1048,25 @@ const SIGNATAIRES = [
 
 /* ---- Modèles de lignes médicamenteuses : posologies volontairement en
    « xx » — c'est au prescripteur de les renseigner. ---- */
+/* Modèles de lignes. Chaque {Libellé|suggestion|…} devient un champ à remplir
+   (suggestions en un toucher) ; la ligne d'ordonnance se met à jour en direct. */
+const DUREES_J = "3 jours|5 jours|7 jours|10 jours|15 jours";
+const DUREES_S = "1 semaine|2 semaines|3 semaines|4 semaines|6 semaines";
 const MEDIC_MODELES = [
-  ["Paracétamol", "PARACÉTAMOL 1 g : un comprimé toutes les 6 heures si douleurs, pendant xx jours."],
-  ["Néfopam", "NÉFOPAM 30 mg : un comprimé toutes les 6 heures si douleurs, pendant xx jours."],
-  ["Kétoprofène LP", "KÉTOPROFÈNE LP 100 mg : un comprimé matin et soir pendant xx jours."],
-  ["AINS local", "AINS topique : une application locale xx fois par jour pendant xx jours."],
-  ["Antalgique palier 2", "Antalgique de palier 2 xx mg : un comprimé toutes les xx heures si douleurs non contrôlées, pendant xx jours."],
-  ["Corticoïde oral", "Corticothérapie orale xx mg : xx comprimés le matin pendant xx jours."],
-  ["Antibiotique", "Antibiotique xx mg : xx comprimés xx fois par jour pendant xx jours."],
-  ["IPP", "IPP xx mg : un comprimé par jour pendant la durée du traitement."],
-  ["Myorelaxant", "MYORELAXANT xx mg : un comprimé xx fois par jour pendant xx jours."],
+  ["Paracétamol", "PARACÉTAMOL 1 g : un comprimé toutes les 6 heures si douleurs, pendant {Durée|"+DUREES_J+"}."],
+  ["Néfopam", "NÉFOPAM 30 mg : un comprimé toutes les 6 heures si douleurs, pendant {Durée|"+DUREES_J+"}."],
+  ["Kétoprofène LP", "KÉTOPROFÈNE LP 100 mg : un comprimé matin et soir pendant {Durée|"+DUREES_J+"}."],
+  ["AINS local", "{AINS topique (nom)} : une application locale {Nombre d'applications par jour|2|3|4} fois par jour pendant {Durée|"+DUREES_J+"}."],
+  ["Antalgique palier 2", "{Antalgique de palier 2 (nom et dosage)} : un comprimé toutes les {Intervalle entre les prises, en heures|4|6|8} heures si douleurs non contrôlées, pendant {Durée|"+DUREES_J+"}."],
+  ["Corticoïde oral", "{Corticoïde oral (nom et dosage)} : {Nombre de comprimés|1|2|3|4} comprimé(s) le matin pendant {Durée|"+DUREES_J+"}."],
+  ["Antibiotique", "{Antibiotique (nom et dosage)} : {Nombre de comprimés par prise|1|2} comprimé(s) {Nombre de prises par jour|2|3} fois par jour pendant {Durée|5 jours|7 jours|10 jours|14 jours}."],
+  ["IPP", "{IPP (nom et dosage)} : un comprimé par jour pendant la durée du traitement."],
+  ["Myorelaxant", "{Myorelaxant (nom et dosage)} : un comprimé {Nombre de prises par jour|1|2|3} fois par jour pendant {Durée|"+DUREES_J+"}."],
   ["Cryothérapie", "Cryothérapie locale 15 minutes, 3 à 4 fois par jour."],
-  ["Repos sportif", "Repos sportif complet pendant xx jours, puis reprise progressive."],
-  ["Attelle / orthèse", "Port d\u2019une attelle de xx pendant xx semaines, à retirer pour la rééducation."],
-  ["Cannes anglaises", "Location de deux cannes anglaises pendant xx semaines."],
-  ["Contention", "Contention veineuse classe xx, à porter la journée pendant xx semaines."]
+  ["Repos sportif", "Repos sportif complet pendant {Durée|7 jours|15 jours|3 semaines|1 mois|6 semaines}, puis reprise progressive."],
+  ["Attelle / orthèse", "Port d\u2019une attelle {Type d'attelle|de cheville|de genou|de poignet|de coude|d\u2019épaule|de doigt} pendant {Durée|"+DUREES_S+"}, à retirer pour la rééducation."],
+  ["Cannes anglaises", "Location de deux cannes anglaises pendant {Durée|"+DUREES_S+"}."],
+  ["Contention", "Contention veineuse classe {Classe|1|2|3|4}, à porter la journée pendant {Durée|"+DUREES_S+"}."]
 ];
 
 /* ---- Composeur de ligne ---- */
@@ -1771,9 +1785,22 @@ function docKine(d){
 }
 
 /* ---- Remplissage guidé des modèles d'actes infirmiers ---- */
-let INF_MODELE = null;   /* {gabarit, champs:[{label, sugg}], valeurs:[]} */
-
-function infAnalyser(gabarit){
+/* ---- Remplissage guidé des modèles (médicaments, soins infirmiers) ----
+   Gabarit : texte avec des {Libellé|suggestion|…}. Chaque emplacement devient
+   un champ ; le texte composé est réécrit en direct dans sa cible. */
+const GUIDES = {
+  inf: {box:'infChamps', m:null, titre:'À compléter', fin:false,
+        ecrire:function(t){ $('infTexte').value = t; autoGrow($('infTexte')); }},
+  medic: {box:'medicChamps', m:null, uid:null, titre:'', fin:true,
+        ecrire:function(t){
+          const it = LISTES.medic.items.find(i=>i.uid===this.uid);
+          if(!it){ guideDetacher('medic'); return; }
+          it.txt = t;
+          const ta = $('tx'+this.uid);
+          if(ta){ ta.value = t; autoGrow(ta); }
+        }}
+};
+function guideAnalyser(gabarit){
   const champs = [];
   gabarit.replace(/\{([^}]*)\}/g, function(m, contenu){
     const parts = contenu.split('|');
@@ -1782,64 +1809,99 @@ function infAnalyser(gabarit){
   });
   return champs;
 }
-function infComposer(){
-  if(!INF_MODELE) return;
+function guideTexte(gabarit, valeurs){
   let k = 0;
-  $('infTexte').value = INF_MODELE.gabarit.replace(/\{[^}]*\}/g, function(){
-    const v = (INF_MODELE.valeurs[k++] || '').trim();
+  return gabarit.replace(/\{[^}]*\}/g, function(){
+    const v = ((valeurs && valeurs[k++]) || '').trim();
     return v || '……';
   });
-  autoGrow($('infTexte'));
-  infEtat();
 }
-function infEtat(){
-  if(!INF_MODELE) return;
-  const reste = INF_MODELE.valeurs.filter(v=>!(v||'').trim()).length;
-  const el = $('infChamps').querySelector('.infBilan');
+function guideComposer(cle){
+  const g = GUIDES[cle];
+  if(!g.m) return;
+  g.ecrire(guideTexte(g.m.gabarit, g.m.valeurs));
+  guideEtat(cle);
+}
+function guideEtat(cle){
+  const g = GUIDES[cle];
+  if(!g.m) return;
+  const box = $(g.box);
+  const reste = g.m.valeurs.filter(v=>!(v||'').trim()).length;
+  const el = box.querySelector('.gBilan');
   if(el){
-    el.className = 'infBilan ' + (reste ? 'infReste' : 'infOk');
+    el.className = 'gBilan ' + (reste ? 'gReste' : 'gOk');
     el.textContent = reste ? reste + ' élément(s) à compléter — ils apparaissent « …… » sur l\u2019ordonnance.'
                            : '\u2713 Prescription complète.';
   }
-  $('infChamps').querySelectorAll('input[data-inf-champ]').forEach(function(inp){
+  box.querySelectorAll('input[data-guide-champ]').forEach(function(inp){
     inp.classList.toggle('vide', !inp.value.trim());
   });
 }
-function infAfficherChamps(){
-  const box = $('infChamps');
-  if(!INF_MODELE || !INF_MODELE.champs.length){ box.innerHTML = ''; return; }
-  box.innerHTML = '<p class="infTitre">À compléter</p>'
-    + INF_MODELE.champs.map(function(c, i){
-        return '<div class="infChamp"><label for="infC'+i+'">'+esc(c.label)+'</label>'
-          + '<input type="text" id="infC'+i+'" data-inf-champ="'+i+'" autocomplete="off"'+(c.sugg.length?' placeholder="ex. '+esc(c.sugg[0])+'"':'')+' value="'+esc(INF_MODELE.valeurs[i]||'')+'">'
-          + (c.sugg.length ? '<div class="chips">' + c.sugg.map(v=>'<button type="button" data-inf-champ-val="'+i+'" data-inf-val="'+esc(v)+'">'+esc(v)+'</button>').join('') + '</div>' : '')
+function guideAfficher(cle){
+  const g = GUIDES[cle], box = $(g.box);
+  if(!g.m || !g.m.champs.length){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="gTete"><p class="gTitre">' + esc(g.m.titre) + '</p>'
+    + (g.fin ? '<button type="button" class="primary" data-guide-fin="'+cle+'">Terminé</button>' : '') + '</div>'
+    + g.m.champs.map(function(c, i){
+        const id = 'gd-'+cle+'-'+i;
+        return '<div class="gChamp"><label for="'+id+'">'+esc(c.label)+'</label>'
+          + '<input type="text" id="'+id+'" data-guide="'+cle+'" data-guide-champ="'+i+'" autocomplete="off"'
+          + (c.sugg.length ? ' placeholder="ex. '+esc(c.sugg[0])+'"' : '')
+          + ' value="'+esc(g.m.valeurs[i]||'')+'">'
+          + (c.sugg.length ? '<div class="chips">' + c.sugg.map(v=>'<button type="button" data-guide-sug="'+cle+'" data-guide-champ="'+i+'" data-guide-val="'+esc(v)+'">'+esc(v)+'</button>').join('') + '</div>' : '')
           + '</div>';
       }).join('')
-    + '<p class="infBilan"></p>';
-  infEtat();
+    + '<p class="gBilan"></p>';
+  guideEtat(cle);
 }
-function infChoisirActe(id){
-  const s = INF_ACTES.find(k=>k.id===id);
-  if(!s || !s.txt){ INF_MODELE = null; infAfficherChamps(); return; }
-  const actuel = $('infTexte').value.trim();
-  const rempli = INF_MODELE && INF_MODELE.valeurs.some(v=>(v||'').trim());
-  if(actuel && (!INF_MODELE || rempli) && !confirm('Remplacer le texte de la prescription ?')){ return; }
-  const champs = infAnalyser(s.txt);
-  INF_MODELE = {gabarit: s.txt, champs: champs, valeurs: champs.map(()=>'')};
-  $('infFrequence').value = s.freq;
-  $('infDuree').value = s.duree;
-  if(champs.length){ infComposer(); }
-  else { INF_MODELE = null; $('infTexte').value = s.txt; autoGrow($('infTexte')); }
-  infAfficherChamps();
-  const premier = $('infChamps').querySelector('input');
-  if(premier) premier.focus();
-  planifier();
+/* Démarre le remplissage guidé ; renvoie false si le gabarit n'a aucun champ. */
+function guideDemarrer(cle, gabarit, titre){
+  const g = GUIDES[cle];
+  const champs = guideAnalyser(gabarit);
+  if(!champs.length){ guideDetacher(cle); return false; }
+  g.m = {gabarit: gabarit, champs: champs, valeurs: champs.map(()=>''), titre: titre};
+  guideComposer(cle);
+  guideAfficher(cle);
+  const premier = $(g.box).querySelector('input');
+  if(premier){ premier.focus(); premier.scrollIntoView({block:'center', behavior:'smooth'}); }
+  return true;
 }
 /* Une modification directe du texte détache le modèle (le texte saisi prime). */
-function infDetacher(){
-  if(!INF_MODELE) return;
-  INF_MODELE = null;
-  $('infChamps').innerHTML = '';
+function guideDetacher(cle){
+  const g = GUIDES[cle];
+  if(!g.m) return;
+  g.m = null; g.uid = null;
+  $(g.box).innerHTML = '';
+}
+function guideValeur(cle, i, v){
+  const g = GUIDES[cle];
+  if(!g.m) return;
+  g.m.valeurs[i] = v;
+  guideComposer(cle);
+  planifier();
+}
+
+function infChoisirActe(id){
+  const s = INF_ACTES.find(k=>k.id===id);
+  const g = GUIDES.inf;
+  if(!s || !s.txt){ guideDetacher('inf'); return; }
+  const actuel = $('infTexte').value.trim();
+  const rempli = g.m && g.m.valeurs.some(v=>(v||'').trim());
+  if(actuel && (!g.m || rempli) && !confirm('Remplacer le texte de la prescription ?')){ return; }
+  $('infFrequence').value = s.freq;
+  $('infDuree').value = s.duree;
+  if(!guideDemarrer('inf', s.txt, 'À compléter')){ $('infTexte').value = s.txt; autoGrow($('infTexte')); }
+  planifier();
+}
+function medicModele(i){
+  const m = MEDIC_MODELES[i];
+  /* la ligne vide d'attente est remplacée plutôt que laissée au-dessus */
+  LISTES.medic.items = LISTES.medic.items.filter(x=>x.txt.trim() || (x.com||'').trim());
+  if(!/\{/.test(m[1])){ ajouterLigne('medic', m[1], true); return; }
+  ajouterLigne('medic', guideTexte(m[1], []), true);
+  const it = LISTES.medic.items[LISTES.medic.items.length - 1];
+  GUIDES.medic.uid = it.uid;
+  guideDemarrer('medic', m[1], 'À compléter — ' + m[0]);
 }
 
 function docInf(d){
@@ -2398,7 +2460,7 @@ function favInserer(id){
     ajouterLigne('img', f.txt, true, {indication:f.com || '', delai:f.delai || ''});
   } else if(f.type === 'inf'){
     cocher('d_inf');
-    infDetacher(); $('infActe').value = 'libre';
+    guideDetacher('inf'); $('infActe').value = 'libre';
     const actuel = $('infTexte').value.trim();
     if(actuel && actuel !== f.txt && !confirm('Remplacer la prescription de soins infirmiers en cours ?')) return;
     $('infTexte').value = f.txt;
@@ -2572,24 +2634,22 @@ document.addEventListener('click', function(ev){
     return;
   }
   if(b.dataset.modele !== undefined){
-    ajouterLigne('medic', MEDIC_MODELES[+b.dataset.modele][1], true);
-    const el = derniereZone('medic');
-    if(el) viserXX(el);
+    medicModele(+b.dataset.modele);
     return;
   }
   if(b.dataset.img !== undefined){ ajouterLigne('img', IMG_MODALITES[+b.dataset.img][1], true); return; }
   if(b.dataset.dest !== undefined){ $('destinataire').value = b.dataset.dest; planifier(); return; }
-  if(b.dataset.infVal !== undefined){
-    if(b.dataset.infChampVal !== undefined && INF_MODELE){
-      const i = +b.dataset.infChampVal;
-      INF_MODELE.valeurs[i] = b.dataset.infVal;
-      const inp = $('infC'+i); if(inp) inp.value = b.dataset.infVal;
-      infComposer();
-      const suivant = Array.from($('infChamps').querySelectorAll('input[data-inf-champ]')).find(x=>!x.value.trim());
-      if(suivant) suivant.focus();
-    } else if(b.dataset.infCible){
-      $(b.dataset.infCible).value = b.dataset.infVal;
-    }
+  if(b.dataset.guideSug){
+    const cle = b.dataset.guideSug, i = +b.dataset.guideChamp;
+    const inp = $('gd-'+cle+'-'+i); if(inp) inp.value = b.dataset.guideVal;
+    guideValeur(cle, i, b.dataset.guideVal);
+    const suivant = Array.from($(GUIDES[cle].box).querySelectorAll('input[data-guide-champ]')).find(x=>!x.value.trim());
+    if(suivant) suivant.focus();
+    return;
+  }
+  if(b.dataset.guideFin){ guideDetacher(b.dataset.guideFin); return; }
+  if(b.dataset.infVal !== undefined && b.dataset.infCible){
+    $(b.dataset.infCible).value = b.dataset.infVal;
     planifier(); return;
   }
   if(b.dataset.prefixe !== undefined){ insererDansChamp($(b.dataset.vers), b.dataset.prefixe); return; }
@@ -2715,7 +2775,7 @@ document.addEventListener('click', function(ev){
       LISTES.bio.items = EXAMENS_BIO.map(e=>({uid:++UID, coche:!!e.def, txt:e.txt})); rendreListe('bio');
       $('kineSituation').value = 'libre';
       $('infActe').value = 'libre';
-      INF_MODELE = null; $('infChamps').innerHTML = '';
+      guideDetacher('inf'); guideDetacher('medic');
       ['secuLot','secuTaillePoids'].forEach(id=>$(id).value='');
       viderComposeur();
       $('dateDoc').value = todayFr();
@@ -2745,11 +2805,11 @@ function appliquerFormat(champ, fn){
 
 document.addEventListener('input', function(ev){
   const t = ev.target;
-  if(t.dataset && t.dataset.infChamp !== undefined && INF_MODELE){
-    INF_MODELE.valeurs[+t.dataset.infChamp] = t.value;
-    infComposer(); planifier(); return;
+  if(t.dataset && t.dataset.guide && t.dataset.guideChamp !== undefined){
+    guideValeur(t.dataset.guide, +t.dataset.guideChamp, t.value); return;
   }
-  if(t.id === 'infTexte') infDetacher();
+  if(t.id === 'infTexte') guideDetacher('inf');
+  if(GUIDES.medic.m && t.id === 'tx'+GUIDES.medic.uid) guideDetacher('medic');
   if(t.closest && t.closest('#preview')){
     clearTimeout(minuteur);
     minuteur = setTimeout(signalerDebordement, 250);
