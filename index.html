@@ -378,6 +378,7 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
     <label class="check"><input type="checkbox" id="d_imagerie"><span>Imagerie (radio, échographie, TDM, IRM…)</span></label>
     <label class="check"><input type="checkbox" id="d_bio"><span>Biologie</span></label>
     <label class="check"><input type="checkbox" id="d_kine"><span>Kinésithérapie</span></label>
+    <label class="check"><input type="checkbox" id="d_inf"><span>Soins infirmiers</span></label>
     <label class="check"><input type="checkbox" id="nonModif"><span>Ajouter la mention « prescription non modifiable sans l'avis du prescripteur initial »</span></label>
   </fieldset>
 
@@ -502,6 +503,33 @@ button.ghost{background:var(--soft);border-color:#cbdcf2;color:var(--accent);fon
       <button type="button" class="mic" data-cible="kineIndication">🎙</button>
     </div>
     <div class="btns"><button type="button" class="ghost" id="favKine">&#9734; Mémoriser cette prescription de kinésithérapie</button></div>
+  </fieldset>
+
+  <fieldset id="fsInf" class="ordo">
+    <legend>Soins infirmiers</legend>
+    <div class="favBloc vide" data-fav-bloc="inf"><select class="favSel" data-fav-type="inf" aria-label="Mes prescriptions — soins infirmiers"></select></div>
+    <label>Acte infirmier</label>
+    <select id="infActe"></select>
+    <label>Prescription (modifiable — une ligne par acte)</label>
+    <div class="avecmic">
+      <textarea id="infTexte" rows="4"></textarea>
+      <button type="button" class="mic" data-cible="infTexte">🎙</button>
+    </div>
+    <p class="hint">Le médicament à injecter ou à perfuser (nom, dose, durée) se prescrit aussi sur l'ordonnance médicamenteuse.</p>
+    <div class="row">
+      <div><label>Fréquence</label><input type="text" id="infFrequence" placeholder="ex. 1 fois par jour, tous les 2 jours"></div>
+      <div><label>Durée</label><input type="text" id="infDuree" placeholder="ex. 10 jours, 1 mois"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="infDomicile" checked><span>Soins à réaliser au domicile du patient</span></label>
+    <label class="check"><input type="checkbox" id="infFeries"><span>Y compris les dimanches et jours fériés</span></label>
+    <label class="check"><input type="checkbox" id="infRenouv"><span>« À renouveler selon l'évolution »</span></label>
+    <label>Indication / contexte</label>
+    <div class="chips" id="infChips"></div>
+    <div class="avecmic">
+      <textarea id="infIndication" rows="2"></textarea>
+      <button type="button" class="mic" data-cible="infIndication">🎙</button>
+    </div>
+    <div class="btns"><button type="button" class="ghost" id="favInf">&#9734; Mémoriser cette prescription de soins infirmiers</button></div>
   </fieldset>
 
   <fieldset id="fsFav" class="ordo">
@@ -1098,6 +1126,23 @@ const KINE_SITUATIONS = [
   {id:'lymphatique', label:"Drainage lymphatique", txt:"des séances de drainage lymphatique manuel avec bandages de décongestion et éducation à l'auto-drainage."}
 ];
 
+/* Modèles d'actes infirmiers : les « xx » restent à compléter. */
+const INF_ACTES = [
+  {id:'libre', label:"— Rédaction libre —", txt:"", freq:"", duree:""},
+  {id:'pansSimple', label:"Pansement simple", txt:"Soins de pansement simple de xx (localisation)", freq:"tous les 2 jours", duree:"xx jours"},
+  {id:'pansComplexe', label:"Pansement complexe (plaie chronique, ulcère, escarre)", txt:"Soins de pansement complexe de xx (localisation, type de plaie), avec détersion si nécessaire\nProtocole de pansement : xx", freq:"xx fois par semaine", duree:"xx semaines"},
+  {id:'postop', label:"Pansement post-opératoire", txt:"Soins de pansement post-opératoire de la cicatrice de xx", freq:"tous les 2 jours", duree:"jusqu'à cicatrisation"},
+  {id:'fils', label:"Ablation de fils / d'agrafes", txt:"Ablation des fils (ou agrafes) de la cicatrice de xx à J xx de l'intervention", freq:"", duree:""},
+  {id:'sc', label:"Injection sous-cutanée (ex. anticoagulant)", txt:"Injection sous-cutanée de xx (produit prescrit sur ordonnance séparée)", freq:"1 fois par jour", duree:"xx jours"},
+  {id:'im', label:"Injection intramusculaire", txt:"Injection intramusculaire de xx (produit prescrit sur ordonnance séparée)", freq:"xx", duree:"xx"},
+  {id:'perf', label:"Perfusion", txt:"Pose et surveillance d'une perfusion de xx (produit prescrit sur ordonnance séparée)", freq:"xx", duree:"xx jours"},
+  {id:'prelev', label:"Prélèvement sanguin", txt:"Prélèvement sanguin veineux pour les analyses prescrites sur ordonnance séparée", freq:"", duree:""},
+  {id:'glyc', label:"Surveillance glycémique", txt:"Surveillance de la glycémie capillaire", freq:"xx fois par jour", duree:"xx jours"},
+  {id:'pilulier', label:"Préparation et administration des médicaments", txt:"Préparation du pilulier et surveillance de la prise des traitements per os", freq:"1 fois par semaine (préparation), xx (administration)", duree:"xx"},
+  {id:'contention', label:"Contention", txt:"Pose de bandes (ou bas) de contention des membres inférieurs", freq:"1 fois par jour", duree:"xx jours"},
+  {id:'surv', label:"Surveillance clinique", txt:"Surveillance clinique : xx (pression artérielle, pouls, température, état cutané…)", freq:"xx", duree:"xx"}
+];
+
 const KINE_ANNUAIRE = {vestib:"Annuaire des kinésithérapeutes vestibulaires : www.sfkv.fr"};
 
 /* ---- Amorces d'indication ---- */
@@ -1277,6 +1322,7 @@ function viserXX(el){
 function buildForm(){
   $('signataire').innerHTML = SIGNATAIRES.map((s,i)=>'<option value="'+s.id+'">'+esc(s.nom)+'</option>').join('');
   $('kineSituation').innerHTML = KINE_SITUATIONS.map(k=>'<option value="'+k.id+'">'+esc(k.label)+'</option>').join('');
+  $('infActe').innerHTML = INF_ACTES.map(k=>'<option value="'+k.id+'">'+esc(k.label)+'</option>').join('');
 
   $('medicModeles').innerHTML = MEDIC_MODELES
     .map((m,i)=>'<button type="button" data-modele="'+i+'">'+esc(m[0])+'</button>').join('');
@@ -1291,8 +1337,8 @@ function buildForm(){
   $('certifVerbe').innerHTML = CERTIF_VERBES.map(v=>'<option>'+esc(v)+'</option>').join('');
   $('certifRappel').textContent = "N\u2019attestez que ce que vous avez personnellement constaté : les faits rapportés par le patient sont introduits par « qui déclare ». Le document est remis au patient lui-même, jamais à un tiers. L\u2019arrêt de travail et le certificat de décès relèvent de formulaires dédiés et ne sont pas produits ici.";
 
-  ['bioChips','kineChips'].forEach(id=>{
-    const cible = {bioChips:'bioIndication', kineChips:'kineIndication'}[id];
+  ['bioChips','kineChips','infChips'].forEach(id=>{
+    const cible = {bioChips:'bioIndication', kineChips:'kineIndication', infChips:'infIndication'}[id];
     $(id).innerHTML = CHIPS_INDICATION
       .map(c=>'<button type="button" data-prefixe="'+esc(c)+'" data-vers="'+cible+'">'+esc(c.trim())+'…</button>').join('');
   });
@@ -1353,7 +1399,7 @@ function readForm(){
     sexe:f?'féminin':'masculin',
 
     docs:{medic:$('d_medic').checked, imagerie:$('d_imagerie').checked,
-          bio:$('d_bio').checked, kine:$('d_kine').checked},
+          bio:$('d_bio').checked, kine:$('d_kine').checked, inf:$('d_inf').checked},
 
     medic:cochees('medic'),
     medicLignes:LISTES.medic.items.filter(i=>i.coche && i.txt.trim())
@@ -1377,6 +1423,13 @@ function readForm(){
     kineBilan:$('kineBilan').checked,
     kineRenouv:$('kineRenouv').checked,
     kineIndication:($('kineIndication').value||'').trim(),
+    infTexte:($('infTexte').value||'').trim(),
+    infFrequence:($('infFrequence').value||'').trim(),
+    infDuree:($('infDuree').value||'').trim(),
+    infDomicile:$('infDomicile').checked,
+    infFeries:$('infFeries').checked,
+    infRenouv:$('infRenouv').checked,
+    infIndication:($('infIndication').value||'').trim(),
 
     typeLettre:$('typeLettre').value,
     certifTitre:($('certifTitre').value||'').trim(),
@@ -1677,6 +1730,23 @@ function docKine(d){
   return paginer(tete, blocs, piedOrdo(d), d);
 }
 
+function docInf(d){
+  const tete = enteteOrdo(d)
+    + '<p class="pg-para first">'+txt('Faire pratiquer par un(e) infirmier(e) diplômé(e) d\u2019État :')+'</p>';
+  const blocs = [];
+  (d.infTexte || '……').split(/\n/).map(x=>x.trim()).filter(Boolean)
+    .forEach(l=>blocs.push('<p class="pg-tiret">- '+txt(l)+'</p>'));
+  const modalites = [];
+  if(d.infFrequence) modalites.push('Fréquence : '+d.infFrequence);
+  if(d.infDuree) modalites.push('Durée : '+d.infDuree);
+  if(d.infDomicile) modalites.push('Soins à réaliser au domicile du patient');
+  if(d.infFeries) modalites.push('Y compris les dimanches et jours fériés');
+  modalites.forEach(m=>blocs.push('<p class="pg-tiret">- '+txt(m)+'.</p>'));
+  if(d.infIndication) blocs.push('<p class="pg-para">'+txt(d.infIndication)+'</p>');
+  if(d.infRenouv) blocs.push('<p class="pg-para pg-i">'+txt('À renouveler selon l\u2019évolution.')+'</p>');
+  return paginer(tete, blocs, piedOrdo(d), d);
+}
+
 function docLettre(d){
   const dest = d.destinataire || '……';
   const tete = '<p class="pg-date">Toulon, le '+txt(d.dateDoc)+'</p>'
@@ -1772,6 +1842,7 @@ function render(){
   $('fsImagerie').classList.toggle('off', !d.docs.imagerie);
   $('fsBio').classList.toggle('off', !d.docs.bio);
   $('fsKine').classList.toggle('off', !d.docs.kine);
+  $('fsInf').classList.toggle('off', !d.docs.inf);
   $('noteEntete').style.display = Object.keys(ENTETE_PERSO).length ? '' : 'none';
   if(EDITION) return;   /* retouches manuelles en cours : on ne réécrit pas le document */
 
@@ -1784,6 +1855,7 @@ function render(){
     if(d.docs.imagerie) docsImagerie(d).forEach(o=>pousser(o.pages, o.nom));
     if(d.docs.bio)      pousser(docBio(d), 'Ordonnance — biologie');
     if(d.docs.kine)     pousser(docKine(d), 'Ordonnance — kinésithérapie');
+    if(d.docs.inf)      pousser(docInf(d), 'Ordonnance — soins infirmiers');
   } else if(d.typeLettre === 'courrier'){
     pousser(docLettre(d), 'Courrier');
   } else {
@@ -2079,7 +2151,7 @@ if('serviceWorker' in navigator && location.protocol !== 'file:'){
    l'export que l'utilisateur déclenche. Aucune donnée de patient.
    ===================================================================== */
 const FAV_CLE = 'lesacaordo-prescriptions';
-const FAV_TYPES = {medic:'Médicaments', bio:'Biologie', img:'Imagerie', kine:'Kinésithérapie'};
+const FAV_TYPES = {medic:'Médicaments', bio:'Biologie', img:'Imagerie', kine:'Kinésithérapie', inf:'Soins infirmiers'};
 const FAV_MAX = 2000;           /* longueur maximale d'un champ importé */
 let FAV = [];
 
@@ -2115,10 +2187,11 @@ function favNettoyer(o){
   };
   if(o.type === 'img') f.delai = chaine(o.delai, 200);
   if(o.type === 'kine'){ f.seances = chaine(o.seances, 200); f.rythme = chaine(o.rythme, 200); }
+  if(o.type === 'inf'){ f.frequence = chaine(o.frequence, 200); f.duree = chaine(o.duree, 200); }
   if(!f.txt.trim()) return null;
   return f;
 }
-function favCle(f){ return [f.type, f.txt.trim(), (f.com||'').trim(), f.delai||'', f.seances||'', f.rythme||''].join('\u0001'); }
+function favCle(f){ return [f.type, f.txt.trim(), (f.com||'').trim(), f.delai||'', f.seances||'', f.rythme||'', f.frequence||'', f.duree||''].join('\u0001'); }
 
 function favMemoriser(brut){
   const f = favNettoyer(brut);
@@ -2185,6 +2258,7 @@ function afficherDetailFav(){
   const det = [f.txt];
   if(f.type === 'img' && f.delai) det.push('Délai : ' + f.delai);
   if(f.type === 'kine' && (f.seances || f.rythme)) det.push([f.seances && (f.seances + ' séances'), f.rythme].filter(Boolean).join(', '));
+  if(f.type === 'inf' && (f.frequence || f.duree)) det.push([f.frequence, f.duree && ('pendant ' + f.duree)].filter(Boolean).join(', '));
   $('favDetail').innerHTML = '<div class="favDet">' + esc(det.join('\n')) + '</div>'
     + (f.com ? '<div class="favCom">' + esc(f.com) + '</div>' : '');
 }
@@ -2210,6 +2284,15 @@ function favInserer(id){
   } else if(f.type === 'img'){
     cocher('d_imagerie');
     ajouterLigne('img', f.txt, true, {indication:f.com || '', delai:f.delai || ''});
+  } else if(f.type === 'inf'){
+    cocher('d_inf');
+    const actuel = $('infTexte').value.trim();
+    if(actuel && actuel !== f.txt && !confirm('Remplacer la prescription de soins infirmiers en cours ?')) return;
+    $('infTexte').value = f.txt;
+    $('infIndication').value = f.com || '';
+    $('infFrequence').value = f.frequence || '';
+    $('infDuree').value = f.duree || '';
+    ['infTexte','infIndication'].forEach(k=>autoGrow($(k)));
   } else if(f.type === 'kine'){
     cocher('d_kine');
     const actuel = $('kineTexte').value.trim();
@@ -2415,6 +2498,10 @@ document.addEventListener('click', function(ev){
 
   switch(b.id){
     case 'addMedic': ajouterLigne('medic','',true); break;
+    case 'favInf':
+      favMemoriser({type:'inf', txt:$('infTexte').value, com:$('infIndication').value,
+                    frequence:$('infFrequence').value, duree:$('infDuree').value});
+      break;
     case 'favKine':
       favMemoriser({type:'kine', txt:$('kineTexte').value, com:$('kineIndication').value,
                     seances:$('kineSeances').value, rythme:$('kineRythme').value});
@@ -2494,12 +2581,14 @@ document.addEventListener('click', function(ev){
       if(!confirm('Effacer le patient et tout le contenu saisi ?')) return;
       ['nom','prenom','ddn','medicMention','bioIndication',
        'kineTexte','kineSeances','kineRythme','kineIndication',
+       'infTexte','infFrequence','infDuree','infIndication',
        'destinataire','objet','lettreCorps','lettreListe','certifCorps'].forEach(id=>$(id).value='');
       $('certifTitre').value=''; majTypeLettre();
       LISTES.medic.items = []; rendreListe('medic'); ajouterLigne('medic','',true);
       LISTES.img.items = []; rendreListe('img');
       LISTES.bio.items = EXAMENS_BIO.map(e=>({uid:++UID, coche:!!e.def, txt:e.txt})); rendreListe('bio');
       $('kineSituation').value = 'libre';
+      $('infActe').value = 'libre';
       ['secuLot','secuTaillePoids'].forEach(id=>$(id).value='');
       viderComposeur();
       $('dateDoc').value = todayFr();
@@ -2580,6 +2669,18 @@ document.addEventListener('change', function(ev){
     const uid = +hote.dataset.uid;
     const it = L.items.find(i=>i.uid===uid);
     if(it){ if(t.dataset.role==='coche') it.coche = t.checked; else it.delai = t.value; }
+  }
+  if(t.id==='infActe'){
+    const s = INF_ACTES.find(k=>k.id===t.value);
+    if(s && s.txt){
+      const actuel = $('infTexte').value.trim();
+      if(!actuel || confirm('Remplacer le texte de la prescription ?')){
+        $('infTexte').value = s.txt;
+        $('infFrequence').value = s.freq;
+        $('infDuree').value = s.duree;
+        autoGrow($('infTexte'));
+      }
+    }
   }
   if(t.id==='kineSituation'){
     const s = KINE_SITUATIONS.find(k=>k.id===t.value);

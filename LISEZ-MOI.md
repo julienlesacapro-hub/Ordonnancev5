@@ -75,6 +75,15 @@ Le PDF contient une image de chaque page (environ 290 ppp) : le texte n'y est pa
 sélectionnable. Pour imprimer, ou pour l'ordonnancier sécurisé pré-imprimé, utilisez
 **Imprimer** dans la même fenêtre : c'est l'ancienne voie, par la fenêtre d'impression.
 
+## Ordonnance de soins infirmiers
+
+Cochez **Soins infirmiers** dans « Ordonnances à produire ». La section propose des
+modèles d'actes (pansements, ablation de fils, injections, perfusion, prélèvement,
+surveillance glycémique, pilulier, contention, surveillance clinique) dont les « xx »
+restent à compléter, une ligne par acte, la fréquence, la durée, les mentions
+« domicile », « dimanches et jours fériés » et « à renouveler », et une indication.
+Le produit à injecter ou à perfuser se prescrit aussi sur l'ordonnance médicamenteuse.
+
 ## Retoucher le document à la main
 
 Dans l'aperçu, **✎ Retoucher le document** rend tout le texte de la page modifiable :
@@ -93,13 +102,14 @@ latérale, bloc DCSSA de l'en-tête sobre) et le pied de page.
 ## Mes prescriptions (mémorisées sur l'appareil)
 
 - **Mémoriser** : touchez ☆ à côté d'une ligne de médicament ou de biologie, ou
-  « ☆ Mémoriser » sur un examen d'imagerie ou sous la prescription de kinésithérapie.
-  Donnez-lui un nom. Le commentaire est conservé avec la prescription : commentaire de
-  la ligne pour un médicament, indication pour l'imagerie et la kinésithérapie (avec le
-  délai, le nombre de séances et le rythme).
+  « ☆ Mémoriser » sur un examen d'imagerie, sous la prescription de kinésithérapie ou
+  sous celle de soins infirmiers. Donnez-lui un nom. Le commentaire est conservé avec la
+  prescription : commentaire de la ligne pour un médicament, indication pour l'imagerie,
+  la kinésithérapie et les soins infirmiers (avec le délai, le nombre de séances et le
+  rythme, ou la fréquence et la durée).
 - **Réutiliser** : dans chaque section (médicaments, imagerie, biologie,
-  kinésithérapie), le menu déroulant **☆ Mes prescriptions** liste les prescriptions
-  mémorisées de ce type ; en choisir une l'ajoute aussitôt à l'ordonnance.
+  kinésithérapie, soins infirmiers), le menu déroulant **☆ Mes prescriptions** liste les
+  prescriptions mémorisées de ce type ; en choisir une l'ajoute aussitôt à l'ordonnance.
 - **Gérer** : en fin de formulaire, la section *Mes prescriptions* propose un menu
   regroupant toutes les prescriptions, avec leur détail, **Ajouter à l'ordonnance** et
   **Supprimer**.
@@ -221,7 +231,7 @@ Deux voies, dans cet ordre de fiabilité :
 ## Publier une mise à jour
 
 1. Modifiez `index.html`.
-2. Dans `sw.js`, incrémentez la ligne `const VERSION = 'lesacaordo-v12';` → `'lesacaordo-v13'`.
+2. Dans `sw.js`, incrémentez la ligne `const VERSION = 'lesacaordo-v13';` → `'lesacaordo-v14'`.
    Sans ce changement, les appareils continueront de servir l'ancienne copie enregistrée.
 3. Remplacez les deux fichiers sur GitHub.
 
