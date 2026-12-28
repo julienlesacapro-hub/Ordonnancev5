@@ -77,11 +77,18 @@ sélectionnable. Pour imprimer, ou pour l'ordonnancier sécurisé pré-imprimé,
 
 ## Ordonnance de soins infirmiers
 
-Cochez **Soins infirmiers** dans « Ordonnances à produire ». La section propose des
-modèles d'actes (pansements, ablation de fils, injections, perfusion, prélèvement,
-surveillance glycémique, pilulier, contention, surveillance clinique) dont les « xx »
-restent à compléter, une ligne par acte, la fréquence, la durée, les mentions
-« domicile », « dimanches et jours fériés » et « à renouveler », et une indication.
+Cochez **Soins infirmiers** dans « Ordonnances à produire », puis choisissez un acte
+(pansements, ablation de fils, injections, perfusion, prélèvement, surveillance
+glycémique, pilulier, contention, surveillance clinique).
+
+- Un encadré **À compléter** présente un champ par élément manquant (localisation,
+  produit, jour post-opératoire…), avec des suggestions en un toucher. Le texte de la
+  prescription se met à jour en direct ; ce qui reste vide apparaît « …… » sur
+  l'ordonnance, et l'encadré indique combien d'éléments manquent.
+- **Fréquence** et **Durée** se remplissent d'un toucher sur une suggestion, ou au clavier.
+- Modifier directement le texte de la prescription détache le modèle : le texte saisi
+  prime et l'encadré disparaît.
+- Mentions « domicile », « dimanches et jours fériés » et « à renouveler », et indication.
 Le produit à injecter ou à perfuser se prescrit aussi sur l'ordonnance médicamenteuse.
 
 ## Retoucher le document à la main
@@ -231,7 +238,7 @@ Deux voies, dans cet ordre de fiabilité :
 ## Publier une mise à jour
 
 1. Modifiez `index.html`.
-2. Dans `sw.js`, incrémentez la ligne `const VERSION = 'lesacaordo-v13';` → `'lesacaordo-v14'`.
+2. Dans `sw.js`, incrémentez la ligne `const VERSION = 'lesacaordo-v14';` → `'lesacaordo-v15'`.
    Sans ce changement, les appareils continueront de servir l'ancienne copie enregistrée.
 3. Remplacez les deux fichiers sur GitHub.
 
